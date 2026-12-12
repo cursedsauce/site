@@ -82,7 +82,7 @@
       --line: rgba(255,255,255,.28);
       --line-strong: rgba(255,255,255,.72);
       --muted: rgba(255,255,255,.58);
-      --dim: rgba(255,255,255,.36);
+      --dim: rgba(255,255,255,.55);
       --pad: clamp(1rem, 2vw, 2rem);
       --mono: "IBM Plex Mono", monospace;
       --sans: "Inter", Arial, Helvetica, sans-serif;
@@ -106,111 +106,327 @@
       overflow-x: hidden;
     }
 
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      z-index: 100;
-      pointer-events: none;
-      opacity: .14;
-      background: repeating-linear-gradient(
-        to bottom,
-        rgba(255,255,255,.10) 0,
-        rgba(255,255,255,.10) 1px,
-        transparent 1px,
-        transparent 4px
-      );
-    }
-
-    body::after {
-      content: "";
-      position: fixed;
-      inset: 0;
-      z-index: 101;
-      pointer-events: none;
-      background: linear-gradient(
-        to bottom,
-        transparent 0 18%,
-        rgba(255,255,255,.14) 18% 18.35%,
-        transparent 18.35% 63%,
-        rgba(255,255,255,.09) 63% 63.5%,
-        transparent 63.5%
-      );
-      opacity: 0;
-      animation: signal-cut 2.8s steps(1, end) infinite;
-    }
-
     ::selection { background: #fff; color: #000; }
+
+    /* Intro: the name appears on a black screen and glitches, vanishes, then the black fades out;
+       the glitch script adds the bursts and finally breaks the hero into blocks */
+    .intro {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: grid;
+      place-items: center;
+      background: #000;
+      pointer-events: none;
+      animation: intro-black 4.2s .1s both;
+    }
+
+    html.intro-lock,
+    html.intro-lock body { overflow: hidden; }
+
+    .intro-name {
+      position: relative;
+      margin: 0;
+      font-size: clamp(2.4rem, 9vw, 7.5rem);
+      line-height: 1;
+      letter-spacing: .08em;
+      font-weight: 900;
+      text-transform: uppercase;
+      transform: translateX(var(--jx, 0)) skewX(var(--sk, 0deg));
+      animation: intro-name 4.2s .1s both;
+    }
+
+    .intro-name::before,
+    .intro-name::after {
+      content: attr(data-text);
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .intro-name::before {
+      clip-path: inset(var(--a-t, 0) 0 var(--a-b, 100%) 0);
+      transform: translateX(var(--a-x, 0));
+      opacity: var(--a-o, 0);
+    }
+
+    .intro-name::after {
+      clip-path: inset(var(--b-t, 0) 0 var(--b-b, 100%) 0);
+      transform: translateX(var(--b-x, 0));
+      opacity: var(--b-o, 0);
+      mix-blend-mode: difference;
+    }
+
+    @keyframes intro-black {
+      0%, 45% { opacity: 1; animation-timing-function: cubic-bezier(.45, 0, .25, 1); }
+      100% { opacity: 0; }
+    }
+
+    @keyframes intro-name {
+      0% { opacity: 0; }
+      7%, 37% { opacity: 1; animation-timing-function: cubic-bezier(.45, 0, .25, 1); }
+      48%, 100% { opacity: 0; }
+    }
+
+    /* Digital break: displaced, inverted and blown-out copies of the hero scene */
+    .glitch-blocks {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .glitch-block {
+      position: absolute;
+      inset: 0;
+    }
 
     a { color: inherit; text-decoration: none; }
 
-    .header,
-    .footer {
-      position: relative;
-      width: 100%;
+    /* Header floats over the hero scene; a soft top shade keeps it readable */
+    .header {
+      position: absolute;
+      inset: 0 0 auto;
       z-index: 20;
       display: grid;
       grid-template-columns: 1fr auto 1fr;
       align-items: center;
-      padding-inline: var(--pad);
-      font: 400 .67rem/1 var(--mono);
-      letter-spacing: .05em;
-      text-transform: uppercase;
-      background: rgba(0,0,0,.96);
-      backdrop-filter: blur(7px);
-    }
-
-    .header {
       height: 4.4rem;
-      border-bottom: 1px solid var(--line);
+      padding-inline: var(--pad);
+      font: 500 .72rem/1 var(--mono);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      background: linear-gradient(to bottom, rgba(0,0,0,.7), rgba(0,0,0,0));
     }
 
+    /* Footer: logo, nav and social icon tiles in one row, a huge cropped wordmark, the fine print */
     .footer {
-      height: 3.8rem;
-      border-top: 1px solid var(--line);
+      position: relative;
+      overflow: hidden;
+      padding: clamp(2.5rem, 5vw, 4rem) var(--pad) 1.25rem;
+      background: #000;
+    }
+
+    .footer-top {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .footer-logo {
+      justify-self: start;
+      display: inline-flex;
+      align-items: center;
+      min-width: 2.75rem;
+      min-height: 2.75rem;
+    }
+
+    .footer-logo:focus-visible { outline: none; }
+
+    .footer-logo .logo-mark img { height: 2.6rem; }
+
+    /* Same look as the header nav: mono caps, a white block snaps in on hover */
+    .footer-nav {
+      display: flex;
+      gap: .25rem;
+      color: var(--muted);
+      font: 500 .72rem/1 var(--mono);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .footer-nav a {
+      position: relative;
+      isolation: isolate;
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
+      padding-inline: .75rem;
+    }
+
+    .footer-nav a::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: 50% 0 auto;
+      height: 1.9rem;
+      background: #fff;
+      transform: translateY(-50%) scaleX(0);
+      transform-origin: left center;
+      transition: transform .12s steps(2, jump-none);
+    }
+
+    .footer-nav a:hover,
+    .footer-nav a:focus-visible {
+      color: #000;
+      outline: none;
+    }
+
+    .footer-nav a:hover::after,
+    .footer-nav a:focus-visible::after { transform: translateY(-50%) scaleX(1); }
+
+    /* Social icons reuse the platform button look and hover glitch */
+    .footer-socials {
+      justify-self: end;
+      display: flex;
+      gap: .45rem;
+    }
+
+    .footer-socials .platform-link {
+      justify-content: center;
+      width: 2.75rem;
+      padding: 0;
+    }
+
+    .footer-socials .platform-link svg {
+      width: 1.2rem;
+      height: 1.2rem;
+    }
+
+    .footer-wordmark { margin-top: clamp(1.5rem, 4vw, 3rem); }
+
+    .footer-mark {
+      position: relative;
+      margin: 0 calc(var(--pad) * -.25);
+      height: 10.4vw;
+      overflow: hidden;
+      font-size: 16.6vw;
+      line-height: .8;
+      font-weight: 900;
+      letter-spacing: -.02em;
+      text-align: center;
+      text-transform: uppercase;
+      white-space: nowrap;
+      transform: translateX(var(--jx, 0)) skewX(var(--sk, 0deg));
+    }
+
+    .footer-mark::before,
+    .footer-mark::after {
+      content: attr(data-text);
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .footer-mark::before {
+      clip-path: inset(var(--a-t, 0) 0 var(--a-b, 100%) 0);
+      transform: translateX(var(--a-x, 0));
+      opacity: var(--a-o, 0);
+    }
+
+    .footer-mark::after {
+      clip-path: inset(var(--b-t, 0) 0 var(--b-b, 100%) 0);
+      transform: translateX(var(--b-x, 0));
+      opacity: var(--b-o, 0);
+      mix-blend-mode: difference;
+    }
+
+    .footer-bottom {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-top: 1rem;
+      color: var(--dim);
+      font: 400 .7rem/1 var(--mono);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    @media (max-width: 780px) {
+      .footer-top {
+        grid-template-columns: auto 1fr;
+        row-gap: .5rem;
+      }
+
+      .footer-nav { grid-column: 1 / -1; grid-row: 2; margin-left: -.75rem; }
     }
 
     .logo {
       justify-self: start;
-      font: 400 .67rem/1 var(--mono);
-      letter-spacing: .05em;
-      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      min-width: 2.75rem;
+      min-height: 2.75rem;
     }
 
-    .header-center,
-    .footer-center {
-      color: var(--muted);
-      font-family: var(--gray-sans);
+    /* Logo mark: torn copies of the SVG are driven by the glitch script (hover and first view) */
+    .logo-mark {
+      position: relative;
+      display: block;
+      transform: translateX(var(--jx, 0)) skewX(var(--sk, 0deg));
     }
 
-    .header-right,
-    .footer-right { justify-self: end; }
+    .logo-mark img {
+      display: block;
+      width: auto;
+      height: 2rem;
+    }
+
+    .logo-mark::before,
+    .logo-mark::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: url("images/sol.svg") center / contain no-repeat;
+      pointer-events: none;
+    }
+
+    .logo-mark::before {
+      clip-path: inset(var(--a-t, 0) 0 var(--a-b, 100%) 0);
+      transform: translateX(var(--a-x, 0));
+      opacity: var(--a-o, 0);
+    }
+
+    .logo-mark::after {
+      clip-path: inset(var(--b-t, 0) 0 var(--b-b, 100%) 0);
+      transform: translateX(var(--b-x, 0));
+      opacity: var(--b-o, 0);
+      mix-blend-mode: difference;
+    }
+
+    .logo:focus-visible { outline: none; }
+
+    .header-right { justify-self: end; }
 
     .header-center {
       display: flex;
-      gap: 1.1rem;
+      gap: .25rem;
+      color: var(--muted);
     }
 
-    .header-center a,
-    .footer-right a {
+    /* Nav items: a white block snaps in behind the label, like the language switch */
+    .header-center a {
       position: relative;
-      transition: opacity .15s ease;
+      isolation: isolate;
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
+      padding-inline: .75rem;
     }
 
-    .header-center a::after,
-    .footer-right a::after {
+    .header-center a::after {
       content: "";
       position: absolute;
-      left: 0;
-      right: 100%;
-      bottom: -4px;
-      height: 1px;
+      z-index: -1;
+      inset: 50% 0 auto;
+      height: 1.9rem;
       background: #fff;
-      transition: right .15s ease;
+      transform: translateY(-50%) scaleX(0);
+      transform-origin: left center;
+      transition: transform .12s steps(2, jump-none);
+    }
+
+    .header-center a:hover,
+    .header-center a:focus-visible {
+      color: #000;
+      outline: none;
     }
 
     .header-center a:hover::after,
-    .footer-right a:hover::after { right: 0; }
+    .header-center a:focus-visible::after { transform: translateY(-50%) scaleX(1); }
 
     main {
       width: 100%;
@@ -218,22 +434,50 @@
     }
 
     .hero {
-      min-height: calc(100svh - 4.4rem);
-      display: grid;
-      place-items: center;
-      padding: var(--pad);
-      border-bottom: 1px solid var(--line);
+      position: relative;
+      height: 100svh;
+      min-height: 480px;
+      overflow: hidden;
     }
 
-    .hero-inner { width: 100%; }
+    .hero-layers { position: absolute; inset: 0; overflow: hidden; }
 
-    .eyebrow {
-      margin: 0 0 1.25rem;
-      text-align: center;
-      color: var(--muted);
-      font: 400 .7rem/1.5 var(--gray-sans);
-      letter-spacing: .12em;
-      text-transform: uppercase;
+    .layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center center;
+      will-change: transform;
+    }
+
+    /* Figure and rocks share one 16:9 frame, so both pin to the bottom edge and stay aligned */
+    .layer.foreground { object-position: center bottom; }
+
+    /* Smaller figure, scaled around a point near the top: the head stays behind the title
+       while the legs rise above the rocks. `scale` composes with the GSAP parallax transform. */
+    .layer-figure {
+      scale: .77;
+      transform-origin: 50% 13%;
+    }
+
+    .hero-title {
+      position: absolute;
+      top: 27%;
+      left: 0;
+      width: 100%;
+      padding-inline: var(--pad);
+      pointer-events: none;
+      will-change: transform;
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.55);
+    }
+
+    .hero-shade {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.3) 0%, transparent 25%, transparent 80%, #000 100%);
     }
 
     .title-wrap {
@@ -251,8 +495,7 @@
       letter-spacing: .08em;
       font-weight: 900;
       text-transform: uppercase;
-      animation: hard-jump 3.4s steps(1, end) infinite;
-      will-change: transform, clip-path;
+      transform: translateX(var(--jx, 0)) skewX(var(--sk, 0deg));
     }
 
     h1 span { display: block; }
@@ -267,69 +510,29 @@
       place-items: center;
       text-align: center;
       pointer-events: none;
-      opacity: 0;
     }
 
-    h1::before {
-      clip-path: inset(8% 0 58% 0);
-      animation: slice-a 2.3s steps(1, end) infinite;
+    /* Glitch layers: band position, shift and visibility come from the glitch script */
+    h1::before,
+    .release-cover::before,
+    .social-glitch::before {
+      clip-path: inset(var(--a-t, 0) 0 var(--a-b, 100%) 0);
+      transform: translateX(var(--a-x, 0));
+      opacity: var(--a-o, 0);
     }
 
-    h1::after {
-      clip-path: inset(61% 0 13% 0);
-      animation: slice-b 3.1s steps(1, end) infinite;
-    }
-
-    .tear {
-      position: absolute;
-      left: -5%;
-      width: 110%;
-      height: 12px;
-      top: 46%;
-      background: rgba(255,255,255,.92);
+    h1::after,
+    .release-cover::after,
+    .social-glitch::after {
+      clip-path: inset(var(--b-t, 0) 0 var(--b-b, 100%) 0);
+      transform: translateX(var(--b-x, 0));
+      opacity: var(--b-o, 0);
       mix-blend-mode: difference;
-      opacity: 0;
-      pointer-events: none;
-      animation: hard-tear 1.9s steps(1, end) infinite;
-    }
-
-    .tear::before,
-    .tear::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      width: 100%;
-      background: rgba(255,255,255,.38);
-    }
-
-    .tear::before { height: 3px; top: -9px; }
-    .tear::after { height: 2px; top: 17px; }
-
-    .hero-meta {
-      width: min(100%, 56rem);
-      margin: 2.2rem auto 0;
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      gap: 1rem;
-      align-items: center;
-      color: var(--muted);
-      font: 400 .67rem/1.5 var(--gray-sans);
-      letter-spacing: .08em;
-      text-transform: uppercase;
-    }
-
-    .hero-meta span:last-child { text-align: right; }
-    .hero-meta i {
-      width: 4rem;
-      height: 1px;
-      background: var(--line-strong);
-      display: block;
     }
 
     .section {
       width: 100%;
-      padding: clamp(4rem, 8vw, 8rem) var(--pad);
-      border-bottom: 1px solid var(--line);
+      padding: clamp(3.5rem, 7vw, 6.5rem) var(--pad);
       scroll-margin-top: 4.4rem;
     }
 
@@ -342,169 +545,206 @@
       gap: 1rem;
     }
 
-    .section-kicker {
-      margin: 0 0 .65rem;
-      color: var(--muted);
-      font: 400 .65rem/1.5 var(--gray-sans);
-      letter-spacing: .1em;
-      text-transform: uppercase;
-    }
-
     h2 {
+      position: relative;
       margin: 0;
       font-size: clamp(2.2rem, 6vw, 5.8rem);
       line-height: .9;
       letter-spacing: .035em;
       text-transform: uppercase;
       font-weight: 900;
+      transform: translateX(var(--jx, 0)) skewX(var(--sk, 0deg));
     }
 
-    .section-count {
-      color: var(--muted);
-      font: 400 .68rem/1 var(--gray-sans);
-      letter-spacing: .08em;
+    /* Section titles glitch once, the first time they scroll into view (see glitch script) */
+    h2::before,
+    h2::after {
+      content: attr(data-text);
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    h2::before {
+      clip-path: inset(var(--a-t, 0) 0 var(--a-b, 100%) 0);
+      transform: translateX(var(--a-x, 0));
+      opacity: var(--a-o, 0);
+    }
+
+    h2::after {
+      clip-path: inset(var(--b-t, 0) 0 var(--b-b, 100%) 0);
+      transform: translateX(var(--b-x, 0));
+      opacity: var(--b-o, 0);
+      mix-blend-mode: difference;
+    }
+
+    .socials {
+      width: min(100%, 78rem);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: .5rem;
+    }
+
+    .social {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      min-height: 11rem;
+      padding: 1.25rem;
+      display: grid;
+      grid-template-rows: 1fr auto auto;
+      background: rgba(255,255,255,.045);
+      transition: background .16s cubic-bezier(.23,1,.32,1), color .16s cubic-bezier(.23,1,.32,1), transform .16s cubic-bezier(.23,1,.32,1);
+    }
+
+    .social:active { transform: scale(.97); }
+
+    .social-glitch {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .social-glitch::before,
+    .social-glitch::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: #fff;
+    }
+
+    .social-icon {
+      width: 2rem;
+      height: 2rem;
+      fill: currentColor;
+    }
+
+    .social-name {
+      font-size: clamp(1.05rem, 1.6vw, 1.5rem);
+      line-height: 1;
+      font-weight: 900;
+      letter-spacing: .02em;
       text-transform: uppercase;
     }
 
-    .rows {
-      width: min(100%, 78rem);
-      margin: 0 auto;
-      border-top: 1px solid var(--line);
+    .social-handle {
+      margin-top: .45rem;
+      color: var(--muted);
+      font: 400 .8rem/1.4 var(--gray-sans);
+      letter-spacing: .05em;
     }
 
-    .row {
-      min-height: 6.4rem;
-      display: grid;
-      grid-template-columns: 4rem minmax(0, 1fr) minmax(11rem, .58fr);
-      gap: 1rem;
-      align-items: center;
-      padding: 1rem 0;
-      border-bottom: 1px solid var(--line);
-      position: relative;
-      isolation: isolate;
-    }
-
-    a.row {
-      transition: color .12s steps(1, end), padding .12s ease;
-    }
-
-    a.row::before {
-      content: "";
-      position: absolute;
-      z-index: -1;
-      inset: 0;
+    .social:hover,
+    .social:focus-visible {
       background: #fff;
-      transform: scaleX(0);
-      transform-origin: right center;
-      transition: transform .18s cubic-bezier(.2,.7,.2,1);
-    }
-
-    /* Controlled hover glitch: short signal tears, no constant button shaking. */
-    a.row::after {
-      content: "";
-      position: absolute;
-      z-index: 3;
-      inset: 0;
-      pointer-events: none;
-      opacity: 0;
-      background:
-        linear-gradient(
-          to bottom,
-          transparent 0 18%,
-          rgba(0,0,0,.92) 18% 20%,
-          transparent 20% 47%,
-          rgba(255,255,255,.78) 47% 49%,
-          transparent 49% 74%,
-          rgba(0,0,0,.82) 74% 76%,
-          transparent 76%
-        );
-      mix-blend-mode: difference;
-      will-change: transform, clip-path, opacity;
-    }
-
-    a.row:hover,
-    a.row:focus-visible {
       color: #000;
-      padding-inline: .9rem;
       outline: none;
     }
 
-    a.row:hover::before,
-    a.row:focus-visible::before {
-      transform: scaleX(1);
-      transform-origin: left center;
+    .social:hover .social-handle,
+    .social:focus-visible .social-handle { color: rgba(0,0,0,.6); }
+
+    @media (max-width: 900px) {
+      .socials { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .social:last-child:nth-child(odd) { grid-column: 1 / -1; min-height: 8rem; }
     }
 
-    a.row:hover::after,
-    a.row:focus-visible::after {
-      animation: row-signal-tear .82s steps(1, end) infinite;
+    .releases {
+      width: min(100%, 78rem);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 17rem));
+      gap: clamp(1.5rem, 3vw, 2.5rem);
     }
 
-    a.row:hover .row-index,
-    a.row:hover .row-meta,
-    a.row:hover .row-title small,
-    a.row:focus-visible .row-index,
-    a.row:focus-visible .row-meta,
-    a.row:focus-visible .row-title small { color: rgba(0,0,0,.62); }
-
-    a.row:hover .row-title,
-    a.row:focus-visible .row-title {
-      animation: row-title-slice .82s steps(1, end) infinite;
-      text-shadow: -1px 0 rgba(255,255,255,.8), 1px 0 rgba(0,0,0,.35);
-      will-change: transform, clip-path;
-    }
-
-    a.row:hover .row-index,
-    a.row:hover .row-meta,
-    a.row:focus-visible .row-index,
-    a.row:focus-visible .row-meta {
-      animation: row-meta-cut .82s steps(1, end) infinite;
-    }
-
-    .row-index,
-    .row-meta {
-      font-family: var(--mono);
-      text-transform: uppercase;
-      transition: color .12s steps(1, end);
-    }
-
-    .row-index {
-      color: var(--dim);
-      font-family: var(--gray-sans);
-      font-size: .65rem;
-      letter-spacing: .08em;
-    }
-
-    .row-title {
+    .release {
       min-width: 0;
-      overflow-wrap: anywhere;
-      font-size: clamp(1.35rem, 3.2vw, 2.8rem);
-      line-height: .95;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .release-cover {
+      position: relative;
+      aspect-ratio: 1;
+      overflow: hidden;
+      background: #0a0a0a;
+    }
+
+    .release-cover img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Glitch copies of the cover, shown only on hover */
+    .release-cover::before,
+    .release-cover::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--cover) center / cover;
+      pointer-events: none;
+    }
+
+    .release-soon .release-cover {
+      display: grid;
+      place-items: center;
+      background: #0d0d0d;
+    }
+
+    .soon-mark {
+      font-size: 9rem;
+      line-height: 1;
+      font-weight: 900;
+      color: var(--dim);
+    }
+
+    .release-title {
+      margin: 1rem 0 0;
+      font-size: clamp(1.5rem, 2.4vw, 2.1rem);
+      line-height: 1;
+      letter-spacing: .025em;
       text-transform: uppercase;
       font-weight: 900;
-      letter-spacing: .025em;
+      overflow-wrap: anywhere;
     }
 
-    .row-title small {
+    .release-artists {
+      margin: .6rem 0 1rem;
+      color: var(--muted);
+      font: 400 .75rem/1.5 var(--mono);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .release-artists span { color: var(--dim); }
+
+    .release-artists .release-year {
       display: block;
-      margin-top: .55rem;
-      color: var(--muted);
-      font: 400 .65rem/1.4 var(--gray-sans);
-      letter-spacing: .05em;
-      text-transform: none;
+      margin-top: .35rem;
     }
 
-    .row-meta {
-      color: var(--muted);
-      font-family: var(--gray-sans);
-      font-size: .66rem;
-      line-height: 1.5;
-      letter-spacing: .06em;
-      text-align: right;
+    .release .platforms {
+      margin-top: auto;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: .45rem;
     }
 
-    .track-row {
-      padding-block: 1.35rem;
+    .release .platform-link {
+      justify-content: center;
+      min-height: 3rem;
+      padding: 0;
+    }
+
+    .platform-link svg {
+      display: block;
+      width: 1.5rem;
+      height: 1.5rem;
+      fill: currentColor;
     }
 
     .platforms {
@@ -514,284 +754,48 @@
       gap: .45rem;
     }
 
+    button.platform-link {
+      border: 0;
+      font-family: inherit;
+      cursor: default;
+    }
+
+    /* Same look as the social tiles, at button size: dark panel, white fill on hover,
+       torn white bands from the glitch script (inner .social-glitch layer) */
     .platform-link {
       position: relative;
       isolation: isolate;
       overflow: hidden;
       display: inline-flex;
       align-items: center;
-      min-height: 2rem;
+      min-height: 2.75rem;
       padding: .5rem .65rem;
-      border: 1px solid var(--line);
-      color: var(--muted);
-      font: 400 .61rem/1 var(--gray-sans);
+      background: rgba(255,255,255,.045);
+      color: var(--fg);
+      font: 400 .76rem/1 var(--gray-sans);
       letter-spacing: .04em;
       text-transform: uppercase;
-      transition: background .12s steps(1, end), color .12s steps(1, end), border-color .12s steps(1, end);
-    }
-
-    .platform-link::before,
-    .platform-link::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      opacity: 0;
-    }
-
-    .platform-link::before {
-      z-index: -1;
-      background: #fff;
-      opacity: 1;
-      transform: scaleX(0);
-      transform-origin: right center;
-      transition: transform .13s steps(2, end);
-    }
-
-    .platform-link::after {
-      z-index: 2;
-      background: linear-gradient(
-        to bottom,
-        transparent 0 28%,
-        rgba(255,255,255,.95) 28% 34%,
-        transparent 34% 61%,
-        rgba(0,0,0,.95) 61% 67%,
-        transparent 67%
-      );
-      mix-blend-mode: difference;
-      will-change: transform, clip-path, opacity;
+      transition: background .16s cubic-bezier(.23,1,.32,1), color .16s cubic-bezier(.23,1,.32,1), transform .16s cubic-bezier(.23,1,.32,1);
     }
 
     .platform-link:hover,
     .platform-link:focus-visible {
+      background: #fff;
       color: #000;
-      border-color: #fff;
       outline: none;
-      animation: platform-text-cut .68s steps(1, end) infinite;
-      text-shadow: -1px 0 rgba(255,255,255,.8), 1px 0 rgba(0,0,0,.35);
-    }
-
-    .platform-link:hover::before,
-    .platform-link:focus-visible::before {
-      transform: scaleX(1);
-      transform-origin: left center;
-    }
-
-    .platform-link:hover::after,
-    .platform-link:focus-visible::after {
-      animation: platform-signal-tear .68s steps(1, end) infinite;
-    }
-
-    .about-grid {
-      width: min(100%, 78rem);
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: minmax(0, 1.2fr) minmax(16rem, .8fr);
-      gap: clamp(2rem, 7vw, 7rem);
-      border-top: 1px solid var(--line);
-      padding-top: 2rem;
-    }
-
-    .about-copy {
-      margin: 0;
-      max-width: 18ch;
-      font-size: clamp(1.7rem, 4.2vw, 4.2rem);
-      line-height: .98;
-      letter-spacing: -.025em;
-      text-transform: uppercase;
-      font-weight: 900;
-    }
-
-    .about-facts {
-      margin: 0;
-      display: grid;
-      border-top: 1px solid var(--line);
-    }
-
-    .fact {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 1rem;
-      padding: 1rem 0;
-      border-bottom: 1px solid var(--line);
-      font: 400 .66rem/1.5 var(--mono);
-      letter-spacing: .055em;
-      text-transform: uppercase;
-    }
-
-    .fact dt {
-      color: var(--muted);
-      font-family: var(--gray-sans);
-    }
-    .fact dd {
-      margin: 0;
-      max-width: 26rem;
-      text-align: right;
-      overflow-wrap: anywhere;
-    }
-
-
-    @keyframes row-signal-tear {
-      0%, 17%, 27%, 58%, 68%, 100% {
-        opacity: 0;
-        transform: translateX(0);
-        clip-path: inset(0);
-      }
-      18% {
-        opacity: .65;
-        transform: translateX(-10px);
-        clip-path: inset(16% 0 61% 0);
-      }
-      19% {
-        opacity: .28;
-        transform: translateX(13px);
-        clip-path: inset(43% 0 39% 0);
-      }
-      20% {
-        opacity: .52;
-        transform: translateX(-5px);
-        clip-path: inset(70% 0 13% 0);
-      }
-      59% {
-        opacity: .36;
-        transform: translateX(7px);
-        clip-path: inset(33% 0 52% 0);
-      }
-      60% {
-        opacity: .18;
-        transform: translateX(-4px);
-        clip-path: inset(76% 0 11% 0);
-      }
-    }
-
-    @keyframes row-title-slice {
-      0%, 17%, 22%, 58%, 62%, 100% {
-        transform: translateX(0);
-        clip-path: inset(0);
-      }
-      18% {
-        transform: translateX(-4px);
-        clip-path: inset(0 0 63% 0);
-      }
-      19% {
-        transform: translateX(5px);
-        clip-path: inset(38% 0 34% 0);
-      }
-      20% {
-        transform: translateX(-2px);
-        clip-path: inset(72% 0 0 0);
-      }
-      59% { transform: translateX(2px); }
-      60% { transform: translateX(-2px); }
-      61% { transform: translateX(0); }
-    }
-
-    @keyframes row-meta-cut {
-      0%, 17%, 22%, 58%, 62%, 100% { transform: translateX(0); opacity: 1; }
-      18% { transform: translateX(3px); opacity: .45; }
-      19% { transform: translateX(-2px); opacity: .8; }
-      20% { transform: translateX(0); opacity: 1; }
-      59% { opacity: .55; }
-      60% { opacity: 1; }
-    }
-
-    @keyframes platform-signal-tear {
-      0%, 20%, 31%, 69%, 79%, 100% {
-        opacity: 0;
-        transform: translateX(0);
-        clip-path: inset(0);
-      }
-      21% {
-        opacity: .58;
-        transform: translateX(-5px);
-        clip-path: inset(14% 0 55% 0);
-      }
-      22% {
-        opacity: .25;
-        transform: translateX(6px);
-        clip-path: inset(55% 0 18% 0);
-      }
-      70% {
-        opacity: .34;
-        transform: translateX(4px);
-        clip-path: inset(36% 0 40% 0);
-      }
-      71% {
-        opacity: .16;
-        transform: translateX(-3px);
-        clip-path: inset(71% 0 10% 0);
-      }
-    }
-
-    @keyframes platform-text-cut {
-      0%, 20%, 25%, 69%, 73%, 100% { transform: translateX(0); }
-      21% { transform: translateX(-2px); }
-      22% { transform: translateX(2px); }
-      23% { transform: translateX(0); }
-      70% { transform: translateX(1px); }
-      71% { transform: translateX(-1px); }
-      72% { transform: translateX(0); }
-    }
-
-    @keyframes hard-jump {
-      0%, 72%, 76%, 100% { transform: translate(0, 0); clip-path: inset(0); }
-      73% { transform: translate(-14px, 0); clip-path: inset(0 0 66% 0); }
-      74% { transform: translate(18px, 0); clip-path: inset(36% 0 22% 0); }
-      75% { transform: translate(-6px, 0); clip-path: inset(69% 0 0 0); }
-      89% { transform: translate(0, 0); }
-      90% { transform: translate(7px, -1px); }
-      91% { transform: translate(-11px, 1px); }
-      92% { transform: translate(0, 0); }
-    }
-
-    @keyframes slice-a {
-      0%, 83%, 87%, 100% { opacity: 0; transform: translateX(0); }
-      84% { opacity: .65; transform: translateX(-24px); }
-      85% { opacity: .32; transform: translateX(16px); }
-      86% { opacity: .7; transform: translateX(-9px); }
-    }
-
-    @keyframes slice-b {
-      0%, 63%, 67%, 100% { opacity: 0; transform: translateX(0); }
-      64% { opacity: .48; transform: translateX(20px); }
-      65% { opacity: .22; transform: translateX(-31px); }
-      66% { opacity: .62; transform: translateX(11px); }
-    }
-
-    @keyframes hard-tear {
-      0%, 68%, 72%, 100% { opacity: 0; transform: translateX(0); }
-      69% { opacity: .95; transform: translateX(-9%); }
-      70% { opacity: .45; transform: translateX(13%); }
-      71% { opacity: .85; transform: translateX(-4%); }
-    }
-
-    @keyframes signal-cut {
-      0%, 92%, 95%, 100% { opacity: 0; transform: translateX(0); }
-      93% { opacity: .8; transform: translateX(-18px); }
-      94% { opacity: .35; transform: translateX(23px); }
     }
 
     @media (max-width: 780px) {
-      .header,
-      .footer { grid-template-columns: 1fr auto; }
-
-      .header-center,
-      .footer-center { display: none; }
+      .header { grid-template-columns: auto 1fr auto; column-gap: .75rem; }
+      .header-center { justify-self: end; gap: 0; font-size: .68rem; }
+      .header-center a { padding-inline: .5rem; }
+      .logo-mark img { height: 1.75rem; }
+      .lang-switch { grid-template-columns: repeat(2, 2.1rem); margin-left: .25rem; }
 
       h1 { font-size: clamp(2.8rem, 13vw, 5.4rem); }
 
-      .hero-meta { grid-template-columns: 1fr auto; }
-      .hero-meta i { display: none; }
-      .hero-meta span:last-child { text-align: right; }
+      .hero-title { top: 33%; }
 
-      .row {
-        min-height: 0;
-        grid-template-columns: 2.2rem minmax(0, 1fr);
-        gap: .75rem;
-        padding: 1.25rem 0;
-      }
-
-      .row-meta,
       .platforms {
         grid-column: 2;
         margin-top: -.25rem;
@@ -799,129 +803,258 @@
         justify-content: flex-start;
       }
 
-      .about-grid {
-        grid-template-columns: 1fr;
-        gap: 2.5rem;
-      }
     }
 
     @media (max-width: 460px) {
-      .header-right {
-        color: var(--muted);
-        font-family: var(--gray-sans);
-      }
-      .hero-meta { grid-template-columns: 1fr; text-align: center; }
-      .hero-meta span:last-child { text-align: center; }
       .section-head { grid-template-columns: 1fr; }
-      .section-count { display: none; }
       .platform-link { flex: 1 1 calc(50% - .45rem); justify-content: center; }
+    }
+
+    /* Phones: one release per row, cover on the left and details on the right, so the row fills the width */
+    @media (max-width: 600px) {
+      .releases { grid-template-columns: 1fr; gap: 1.75rem; }
+
+      .release {
+        display: grid;
+        grid-template-columns: minmax(0, 9rem) minmax(0, 1fr);
+        grid-template-rows: auto auto 1fr;
+        column-gap: 1rem;
+        align-items: start;
+      }
+
+      .release .release-cover { grid-row: 1 / span 3; }
+      .soon-mark { font-size: 5rem; }
+      .release .release-title { grid-column: 2; margin-top: 0; font-size: clamp(1.25rem, 6vw, 1.6rem); }
+      .release .release-artists { grid-column: 2; margin: .5rem 0 0; }
+      .release .platforms {
+        grid-column: 2;
+        align-self: end;
+        margin-top: .9rem;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
-      body::after,
+      .intro { display: none; }
       h1,
       h1::before,
-      h1::after,
-      .tear { animation: none !important; }
-      a.row::before,
-      a.row,
-      a.row::after,
-      a.row .row-title,
-      a.row .row-index,
-      a.row .row-meta,
+      h1::after { animation: none !important; }
+      .release-cover::before,
+      .release-cover::after,
+      .release-title,
+      .soon-mark,
       .platform-link,
-      .platform-link::after {
+      .lang-switch .lang-code,
+      .lang-switch .lang-thumb,
+      .lang-switch .lang-thumb::before,
+      .lang-switch .lang-thumb::after {
         animation: none !important;
         transition: none !important;
       }
     }
 
+    /* Language switch: a white block jumps (no slide) under the active code; codes invert over it */
     .lang-switch {
+      position: relative;
+      isolation: isolate;
+      min-height: 2.75rem;
       appearance: none;
       border: 0;
-      border-bottom: 1px solid var(--line);
-      padding: .25rem 0;
+      padding: 0;
+      display: inline-grid;
+      grid-template-columns: repeat(2, 2.6rem);
+      align-items: center;
       background: transparent;
-      color: var(--fg);
-      font: 400 .67rem/1 var(--mono);
-      letter-spacing: .08em;
+      font: 500 .72rem/1 var(--mono);
+      letter-spacing: .1em;
       text-transform: uppercase;
       cursor: pointer;
+      transition: transform .16s cubic-bezier(.23,1,.32,1);
     }
 
-    .lang-switch:hover,
-    .lang-switch:focus-visible {
-      border-color: var(--fg);
-      outline: none;
+    .lang-switch::before {
+      content: "";
+      position: absolute;
+      inset: 50% 0 auto;
+      height: 1.9rem;
+      transform: translateY(-50%);
+      background: rgba(255,255,255,.08);
+      z-index: -1;
+    }
+
+    .lang-switch .lang-thumb {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: 50%;
+      height: 1.9rem;
+      background: #fff;
+      transform: translate(0, -50%);
+      transition: transform .12s steps(2, jump-none);
+    }
+
+    /* Torn copies of the thumb, visible only while glitching */
+    .lang-switch .lang-thumb::before,
+    .lang-switch .lang-thumb::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: #fff;
+      opacity: 0;
+    }
+
+    .lang-switch .lang-thumb::after { background: rgba(255,255,255,.55); }
+
+    .lang-switch[data-lang="en"] .lang-thumb { transform: translate(100%, -50%); }
+
+    .lang-switch .lang-code {
+      position: relative;
+      color: #fff;
+      text-align: center;
+      mix-blend-mode: difference;
+      opacity: .45;
+      transition: opacity .15s ease;
+    }
+
+    .lang-switch .lang-code[aria-current] { opacity: 1; }
+
+    .lang-switch:hover .lang-code:not([aria-current]) { opacity: .85; }
+
+    @media (hover: hover) and (pointer: fine) {
+      .lang-switch:hover .lang-code,
+      .lang-switch.glitch-linger .lang-code { animation: lang-jitter .7s steps(1, end) infinite; }
+    }
+
+    .lang-switch:active { transform: scale(.97); }
+
+    .lang-switch:focus-visible { outline: none; }
+
+    .lang-switch:focus-visible::before { box-shadow: 0 0 0 1px rgba(255,255,255,.6); }
+
+    .lang-switch.is-glitching .lang-thumb { animation: lang-glitch .45s steps(1, end); }
+    .lang-switch.is-glitching .lang-thumb::before { animation: lang-tear-a .45s steps(1, end); }
+    .lang-switch.is-glitching .lang-thumb::after { animation: lang-tear-b .45s steps(1, end); }
+    .lang-switch.is-glitching .lang-code { animation: lang-split .45s steps(1, end); }
+
+    @keyframes lang-glitch {
+      0%   { clip-path: inset(0 0 55% 0); translate: -5px 0; }
+      15%  { clip-path: inset(40% 0 0 0); translate: 6px 0; }
+      30%  { clip-path: inset(15% 0 35% 0); translate: -3px 0; opacity: .5; }
+      45%  { clip-path: inset(0); translate: 4px 0; opacity: 1; }
+      60%  { clip-path: inset(62% 0 8% 0); translate: -2px 0; }
+      75%  { clip-path: inset(0 0 20% 0); translate: 2px 0; opacity: .7; }
+      100% { clip-path: inset(0); translate: 0 0; opacity: 1; }
+    }
+
+    @keyframes lang-tear-a {
+      0%   { opacity: 1; clip-path: inset(0 0 60% 0); translate: 12px 0; }
+      20%  { opacity: 1; clip-path: inset(55% 0 10% 0); translate: -10px 0; }
+      40%  { opacity: 0; }
+      55%  { opacity: 1; clip-path: inset(25% 0 50% 0); translate: 16px 0; }
+      70%, 100% { opacity: 0; translate: 0 0; }
+    }
+
+    @keyframes lang-tear-b {
+      0%, 10% { opacity: 0; }
+      12%  { opacity: 1; clip-path: inset(70% 0 0 0); translate: -14px 0; }
+      35%  { opacity: 1; clip-path: inset(0 0 75% 0); translate: 9px 0; }
+      50%  { opacity: 0; }
+      80%  { opacity: 1; clip-path: inset(40% 0 40% 0); translate: -6px 0; }
+      90%, 100% { opacity: 0; translate: 0 0; }
+    }
+
+    @keyframes lang-split {
+      0%   { translate: -2px 0; text-shadow: 3px 0 rgba(255,255,255,.6), -3px 0 rgba(255,255,255,.3); }
+      25%  { translate: 2px 0; text-shadow: -4px 0 rgba(255,255,255,.6); }
+      50%  { translate: -1px 0; text-shadow: 2px 0 rgba(255,255,255,.5); }
+      75%  { translate: 1px 0; text-shadow: none; }
+      100% { translate: 0 0; text-shadow: none; }
+    }
+
+    @keyframes lang-jitter {
+      0%, 70%, 100% { translate: 0 0; text-shadow: none; }
+      72% { translate: -1px 0; text-shadow: 2px 0 rgba(255,255,255,.45); }
+      76% { translate: 1px 0; text-shadow: -2px 0 rgba(255,255,255,.35); }
+      80% { translate: 0 0; text-shadow: none; }
     }
 
   </style>
 </head>
 <body>
+  <div class="intro" aria-hidden="true">
+    <p class="intro-name" data-text="SOLWOKER"><span>SOLWOKER</span></p>
+  </div>
+  <script>
+    // Page can't be scrolled while the intro is on screen (the intro is hidden under reduced motion).
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("intro-lock");
+  </script>
   <header class="header">
-    <a class="logo" href="#top" aria-label="Главная Solwoker" data-i18n-aria="homeAria">Solwoker</a>
+    <a class="logo" href="#top" aria-label="Главная Solwoker" data-i18n-aria="homeAria" data-glitch-card data-glitch-shift="6"><span class="logo-mark" data-glitch-surface><img src="images/sol.svg" width="581" height="908" alt="" /></span></a>
     <nav class="header-center" aria-label="Основная навигация" data-i18n-aria="navAria">
       <a href="#socials" data-i18n="navSocials">Соцсети</a>
       <a href="#music" data-i18n="navMusic">Музыка</a>
     </nav>
-    <button class="lang-switch header-right" id="lang-switch" type="button" aria-label="Switch language">EN</button>
+    <button class="lang-switch header-right" id="lang-switch" type="button" aria-label="Switch language"><span class="lang-thumb" aria-hidden="true"></span><span class="lang-code">RU</span><span class="lang-code">EN</span></button>
   </header>
 
   <main id="top">
     <section class="hero" aria-labelledby="hero-title">
-      <div class="hero-inner">
-        <p class="eyebrow" data-i18n="eyebrow">Артист / Автор</p>
-        <div class="title-wrap">
-          <h1 id="hero-title" data-text="SOLWOKER"><span>SOLWOKER</span></h1>
-          <div class="tear" aria-hidden="true"></div>
+      <div class="hero-layers" data-parallax-layers>
+        <img src="images/stars.webp" loading="eager" decoding="async" fetchpriority="high" data-parallax-layer="1" class="layer" alt="" />
+        <img src="images/nebula.webp" loading="eager" decoding="async" fetchpriority="high" data-parallax-layer="2" class="layer" alt="" />
+        <div class="hero-title" data-parallax-layer="3">
+          <div class="title-wrap">
+            <h1 id="hero-title" data-text="SOLWOKER"><span>SOLWOKER</span></h1>
+          </div>
         </div>
-        <div class="hero-meta" aria-label="Краткая информация об артисте" data-i18n-aria="heroMetaAria">
-          <span>@solwoker</span>
-          <i aria-hidden="true"></i>
-          <span data-i18n="heroMeta">музыка / соцсети / релизы</span>
-        </div>
+        <img src="images/figure.webp" loading="eager" decoding="async" data-parallax-layer="4" class="layer foreground layer-figure" alt="" />
+        <img src="images/rocks.webp" loading="eager" decoding="async" data-parallax-layer="5" class="layer foreground" alt="" />
       </div>
+      <div class="hero-shade"></div>
     </section>
 
     <section class="section" id="socials" aria-labelledby="socials-title">
       <div class="section-head">
         <div>
-          <p class="section-kicker" data-i18n="socialKicker">01 / Сеть</p>
           <h2 id="socials-title" data-i18n="socialsTitle">Соцсети</h2>
         </div>
-        <span class="section-count" data-i18n="socialCount">05 каналов</span>
       </div>
 
-      <div class="rows" id="social-rows">
-        <a class="row" data-platform="youtube" aria-label="Официальный YouTube-канал Solwoker" data-i18n-aria="youtubeAria" href="https://www.youtube.com/@solwoker" target="_blank" rel="noopener noreferrer">
-          <span class="row-index">01</span>
-          <span class="row-title">YouTube<small>@solwoker</small></span>
-          <span class="row-meta" data-i18n="youtubeMeta">видео / канал</span>
+      <div class="socials" id="social-rows">
+        <a class="social" data-platform="youtube" aria-label="Официальный YouTube-канал Solwoker" data-i18n-aria="youtubeAria" href="https://www.youtube.com/@solwoker" target="_blank" rel="noopener noreferrer" data-glitch-card>
+          <span class="social-glitch" data-glitch-surface aria-hidden="true"></span>
+          <svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+          <span class="social-name" data-glitch-text>YouTube</span>
+          <span class="social-handle">@solwoker</span>
         </a>
 
-        <a class="row" data-platform="instagram" aria-label="Официальный профиль Solwoker в Instagram" data-i18n-aria="instagramAria" href="https://www.instagram.com/solwoker_/" target="_blank" rel="noopener noreferrer">
-          <span class="row-index">02</span>
-          <span class="row-title">Instagram<small>@solwoker_</small></span>
-          <span class="row-meta" data-i18n="instagramMeta">соцсеть / профиль</span>
+        <a class="social" data-platform="instagram" aria-label="Официальный профиль Solwoker в Instagram" data-i18n-aria="instagramAria" href="https://www.instagram.com/solwoker_/" target="_blank" rel="noopener noreferrer" data-glitch-card>
+          <span class="social-glitch" data-glitch-surface aria-hidden="true"></span>
+          <svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg>
+          <span class="social-name" data-glitch-text>Instagram</span>
+          <span class="social-handle">@solwoker_</span>
         </a>
 
-        <a class="row" data-platform="twitch" aria-label="Официальный Twitch-канал Solwoker" data-i18n-aria="twitchAria" href="https://www.twitch.tv/solwokers" target="_blank" rel="noopener noreferrer">
-          <span class="row-index">03</span>
-          <span class="row-title">Twitch<small>solwokers</small></span>
-          <span class="row-meta" data-i18n="twitchMeta">стримы / канал</span>
+        <a class="social" data-platform="twitch" aria-label="Официальный Twitch-канал Solwoker" data-i18n-aria="twitchAria" href="https://www.twitch.tv/solwokers" target="_blank" rel="noopener noreferrer" data-glitch-card>
+          <span class="social-glitch" data-glitch-surface aria-hidden="true"></span>
+          <svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/></svg>
+          <span class="social-name" data-glitch-text>Twitch</span>
+          <span class="social-handle">solwokers</span>
         </a>
 
-        <a class="row" data-platform="tiktok" aria-label="Официальный профиль Solwoker в TikTok" data-i18n-aria="tiktokAria" href="https://www.tiktok.com/@solwoker" target="_blank" rel="noopener noreferrer">
-          <span class="row-index">04</span>
-          <span class="row-title">TikTok<small>@solwoker</small></span>
-          <span class="row-meta" data-i18n="tiktokMeta">видео / профиль</span>
+        <a class="social" data-platform="tiktok" aria-label="Официальный профиль Solwoker в TikTok" data-i18n-aria="tiktokAria" href="https://www.tiktok.com/@solwoker" target="_blank" rel="noopener noreferrer" data-glitch-card>
+          <span class="social-glitch" data-glitch-surface aria-hidden="true"></span>
+          <svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>
+          <span class="social-name" data-glitch-text>TikTok</span>
+          <span class="social-handle">@solwoker</span>
         </a>
 
-        <a class="row" data-platform="telegram" aria-label="Официальный Telegram-канал Solwoker" data-i18n-aria="telegramAria" href="https://t.me/solwoker" target="_blank" rel="noopener noreferrer">
-          <span class="row-index">05</span>
-          <span class="row-title"><span data-i18n="telegramTitle">Telegram</span><small>@solwoker</small></span>
-          <span class="row-meta" data-i18n="telegramMeta">канал / обновления</span>
+        <a class="social" data-platform="telegram" aria-label="Официальный Telegram-канал Solwoker" data-i18n-aria="telegramAria" href="https://t.me/solwoker" target="_blank" rel="noopener noreferrer" data-glitch-card>
+          <span class="social-glitch" data-glitch-surface aria-hidden="true"></span>
+          <svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+          <span class="social-name" data-glitch-text data-i18n="telegramTitle">Telegram</span>
+          <span class="social-handle">@solwoker</span>
         </a>
       </div>
     </section>
@@ -929,32 +1062,49 @@
     <section class="section" id="music" aria-labelledby="music-title">
       <div class="section-head">
         <div>
-          <p class="section-kicker" data-i18n="musicKicker">02 / Аудиоархив</p>
           <h2 id="music-title" data-i18n="musicTitle">Музыка</h2>
         </div>
-        <span class="section-count" data-i18n="musicCount">02 релиза</span>
       </div>
 
-      <div class="rows">
-        <article class="row track-row">
-          <span class="row-index">01</span>
-          <span class="row-title">Distance Falling<small>Solwoker / 2026 / 01:38</small></span>
+      <div class="releases">
+        <article class="release" data-glitch-card>
+          <div class="release-cover" data-glitch-surface style="--cover: url(images/covers/distance-falling.webp)">
+            <img src="images/covers/distance-falling.webp" width="600" height="600" alt="" loading="lazy" decoding="async" />
+          </div>
+          <h3 class="release-title" data-glitch-text>Distance Falling</h3>
+          <p class="release-artists">Solwoker<span class="release-year">2026</span></p>
           <span class="platforms" aria-label="Слушать Distance Falling" data-i18n-aria="distanceAria">
-            <a class="platform-link" data-service="spotify" href="https://open.spotify.com/search/Distance%20Falling%20Solwoker" target="_blank" rel="noopener noreferrer">Spotify</a>
-            <a class="platform-link" data-service="apple" href="https://music.apple.com/us/search?term=Distance%20Falling%20Solwoker" target="_blank" rel="noopener noreferrer">Apple Music</a>
-            <a class="platform-link" data-service="youtube-music" href="https://music.youtube.com/search?q=Distance%20Falling%20Solwoker" target="_blank" rel="noopener noreferrer">YouTube Music</a>
-            <a class="platform-link" data-service="soundcloud" href="https://soundcloud.com/search?q=Distance%20Falling%20Solwoker" target="_blank" rel="noopener noreferrer">SoundCloud</a>
+            <a class="platform-link" data-service="spotify" href="https://open.spotify.com/search/Distance%20Falling%20Solwoker" target="_blank" rel="noopener noreferrer" aria-label="Spotify" title="Spotify" data-glitch-card data-glitch-shift="6" data-glitch-hover-only><span class="social-glitch" data-glitch-surface aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg></a>
+            <a class="platform-link" data-service="apple" href="https://music.apple.com/us/search?term=Distance%20Falling%20Solwoker" target="_blank" rel="noopener noreferrer" aria-label="Apple Music" title="Apple Music" data-glitch-card data-glitch-shift="6" data-glitch-hover-only><span class="social-glitch" data-glitch-surface aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M23.994 6.124a9.23 9.23 0 00-.24-2.19c-.317-1.31-1.062-2.31-2.18-3.043a5.022 5.022 0 00-1.877-.726 10.496 10.496 0 00-1.564-.15c-.04-.003-.083-.01-.124-.013H5.986c-.152.01-.303.017-.455.026-.747.043-1.49.123-2.193.4-1.336.53-2.3 1.452-2.865 2.78-.192.448-.292.925-.363 1.408-.056.392-.088.785-.1 1.18 0 .032-.007.062-.01.093v12.223c.01.14.017.283.027.424.05.815.154 1.624.497 2.373.65 1.42 1.738 2.353 3.234 2.801.42.127.856.187 1.293.228.555.053 1.11.06 1.667.06h11.03a12.5 12.5 0 001.57-.1c.822-.106 1.596-.35 2.295-.81a5.046 5.046 0 001.88-2.207c.186-.42.293-.87.37-1.324.113-.675.138-1.358.137-2.04-.002-3.8 0-7.595-.003-11.393zm-6.423 3.99v5.712c0 .417-.058.827-.244 1.206-.29.59-.76.962-1.388 1.14-.35.1-.706.157-1.07.173-.95.045-1.773-.6-1.943-1.536a1.88 1.88 0 011.038-2.022c.323-.16.67-.25 1.018-.324.378-.082.758-.153 1.134-.24.274-.063.457-.23.51-.516a.904.904 0 00.02-.193c0-1.815 0-3.63-.002-5.443a.725.725 0 00-.026-.185c-.04-.15-.15-.243-.304-.234-.16.01-.318.035-.475.066-.76.15-1.52.303-2.28.456l-2.325.47-1.374.278c-.016.003-.032.01-.048.013-.277.077-.377.203-.39.49-.002.042 0 .086 0 .13-.002 2.602 0 5.204-.003 7.805 0 .42-.047.836-.215 1.227-.278.64-.77 1.04-1.434 1.233-.35.1-.71.16-1.075.172-.96.036-1.755-.6-1.92-1.544-.14-.812.23-1.685 1.154-2.075.357-.15.73-.232 1.108-.31.287-.06.575-.116.86-.177.383-.083.583-.323.6-.714v-.15c0-2.96 0-5.922.002-8.882 0-.123.013-.25.042-.37.07-.285.273-.448.546-.518.255-.066.515-.112.774-.165.733-.15 1.466-.296 2.2-.444l2.27-.46c.67-.134 1.34-.27 2.01-.403.22-.043.442-.088.663-.106.31-.025.523.17.554.482.008.073.012.148.012.223.002 1.91.002 3.822 0 5.732z"/></svg></a>
+            <a class="platform-link" data-service="youtube-music" href="https://music.youtube.com/search?q=Distance%20Falling%20Solwoker" target="_blank" rel="noopener noreferrer" aria-label="YouTube Music" title="YouTube Music" data-glitch-card data-glitch-shift="6" data-glitch-hover-only><span class="social-glitch" data-glitch-surface aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 0C5.376 0 0 5.376 0 12s5.376 12 12 12 12-5.376 12-12S18.624 0 12 0zm0 19.104c-3.924 0-7.104-3.18-7.104-7.104S8.076 4.896 12 4.896s7.104 3.18 7.104 7.104-3.18 7.104-7.104 7.104zm0-13.332c-3.432 0-6.228 2.796-6.228 6.228S8.568 18.228 12 18.228s6.228-2.796 6.228-6.228S15.432 5.772 12 5.772zM9.684 15.54V8.46L15.816 12l-6.132 3.54z"/></svg></a>
+            <a class="platform-link" data-service="soundcloud" href="https://soundcloud.com/search?q=Distance%20Falling%20Solwoker" target="_blank" rel="noopener noreferrer" aria-label="SoundCloud" title="SoundCloud" data-glitch-card data-glitch-shift="6" data-glitch-hover-only><span class="social-glitch" data-glitch-surface aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M23.999 14.165c-.052 1.796-1.612 3.169-3.4 3.169h-8.18a.68.68 0 0 1-.675-.683V7.862a.747.747 0 0 1 .452-.724s.75-.513 2.333-.513a5.364 5.364 0 0 1 2.763.755 5.433 5.433 0 0 1 2.57 3.54c.282-.08.574-.121.868-.12.884 0 1.73.358 2.347.992s.948 1.49.922 2.373ZM10.721 8.421c.247 2.98.427 5.697 0 8.672a.264.264 0 0 1-.53 0c-.395-2.946-.22-5.718 0-8.672a.264.264 0 0 1 .53 0ZM9.072 9.448c.285 2.659.37 4.986-.006 7.655a.277.277 0 0 1-.55 0c-.331-2.63-.256-5.02 0-7.655a.277.277 0 0 1 .556 0Zm-1.663-.257c.27 2.726.39 5.171 0 7.904a.266.266 0 0 1-.532 0c-.38-2.69-.257-5.21 0-7.904a.266.266 0 0 1 .532 0Zm-1.647.77a26.108 26.108 0 0 1-.008 7.147.272.272 0 0 1-.542 0 27.955 27.955 0 0 1 0-7.147.275.275 0 0 1 .55 0Zm-1.67 1.769c.421 1.865.228 3.5-.029 5.388a.257.257 0 0 1-.514 0c-.21-1.858-.398-3.549 0-5.389a.272.272 0 0 1 .543 0Zm-1.655-.273c.388 1.897.26 3.508-.01 5.412-.026.28-.514.283-.54 0-.244-1.878-.347-3.54-.01-5.412a.283.283 0 0 1 .56 0Zm-1.668.911c.4 1.268.257 2.292-.026 3.572a.257.257 0 0 1-.514 0c-.241-1.262-.354-2.312-.023-3.572a.283.283 0 0 1 .563 0Z"/></svg></a>
           </span>
         </article>
 
-        <article class="row track-row">
-          <span class="row-index">02</span>
-          <span class="row-title">Heartcore<small>Solwoker / Apostol / Mrazb / 2025 / 01:32</small></span>
+        <article class="release" data-glitch-card>
+          <div class="release-cover" data-glitch-surface style="--cover: url(images/covers/heartcore.webp)">
+            <img src="images/covers/heartcore.webp" width="600" height="600" alt="" loading="lazy" decoding="async" />
+          </div>
+          <h3 class="release-title" data-glitch-text>Heartcore</h3>
+          <p class="release-artists">Solwoker <span aria-hidden="true">×</span> Apostol <span aria-hidden="true">×</span> Mrazb<span class="release-year">2025</span></p>
           <span class="platforms" aria-label="Слушать Heartcore" data-i18n-aria="heartcoreAria">
-            <a class="platform-link" data-service="spotify" href="https://open.spotify.com/search/Heartcore%20Solwoker%20Apostol%20Mrazb" target="_blank" rel="noopener noreferrer">Spotify</a>
-            <a class="platform-link" data-service="apple" href="https://music.apple.com/us/search?term=Heartcore%20Solwoker%20Apostol%20Mrazb" target="_blank" rel="noopener noreferrer">Apple Music</a>
-            <a class="platform-link" data-service="youtube-music" href="https://music.youtube.com/search?q=Heartcore%20Solwoker%20Apostol%20Mrazb" target="_blank" rel="noopener noreferrer">YouTube Music</a>
-            <a class="platform-link" data-service="soundcloud" href="https://soundcloud.com/solwokers/heartcore" target="_blank" rel="noopener noreferrer">SoundCloud</a>
+            <a class="platform-link" data-service="spotify" href="https://open.spotify.com/search/Heartcore%20Solwoker%20Apostol%20Mrazb" target="_blank" rel="noopener noreferrer" aria-label="Spotify" title="Spotify" data-glitch-card data-glitch-shift="6" data-glitch-hover-only><span class="social-glitch" data-glitch-surface aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg></a>
+            <a class="platform-link" data-service="apple" href="https://music.apple.com/us/search?term=Heartcore%20Solwoker%20Apostol%20Mrazb" target="_blank" rel="noopener noreferrer" aria-label="Apple Music" title="Apple Music" data-glitch-card data-glitch-shift="6" data-glitch-hover-only><span class="social-glitch" data-glitch-surface aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M23.994 6.124a9.23 9.23 0 00-.24-2.19c-.317-1.31-1.062-2.31-2.18-3.043a5.022 5.022 0 00-1.877-.726 10.496 10.496 0 00-1.564-.15c-.04-.003-.083-.01-.124-.013H5.986c-.152.01-.303.017-.455.026-.747.043-1.49.123-2.193.4-1.336.53-2.3 1.452-2.865 2.78-.192.448-.292.925-.363 1.408-.056.392-.088.785-.1 1.18 0 .032-.007.062-.01.093v12.223c.01.14.017.283.027.424.05.815.154 1.624.497 2.373.65 1.42 1.738 2.353 3.234 2.801.42.127.856.187 1.293.228.555.053 1.11.06 1.667.06h11.03a12.5 12.5 0 001.57-.1c.822-.106 1.596-.35 2.295-.81a5.046 5.046 0 001.88-2.207c.186-.42.293-.87.37-1.324.113-.675.138-1.358.137-2.04-.002-3.8 0-7.595-.003-11.393zm-6.423 3.99v5.712c0 .417-.058.827-.244 1.206-.29.59-.76.962-1.388 1.14-.35.1-.706.157-1.07.173-.95.045-1.773-.6-1.943-1.536a1.88 1.88 0 011.038-2.022c.323-.16.67-.25 1.018-.324.378-.082.758-.153 1.134-.24.274-.063.457-.23.51-.516a.904.904 0 00.02-.193c0-1.815 0-3.63-.002-5.443a.725.725 0 00-.026-.185c-.04-.15-.15-.243-.304-.234-.16.01-.318.035-.475.066-.76.15-1.52.303-2.28.456l-2.325.47-1.374.278c-.016.003-.032.01-.048.013-.277.077-.377.203-.39.49-.002.042 0 .086 0 .13-.002 2.602 0 5.204-.003 7.805 0 .42-.047.836-.215 1.227-.278.64-.77 1.04-1.434 1.233-.35.1-.71.16-1.075.172-.96.036-1.755-.6-1.92-1.544-.14-.812.23-1.685 1.154-2.075.357-.15.73-.232 1.108-.31.287-.06.575-.116.86-.177.383-.083.583-.323.6-.714v-.15c0-2.96 0-5.922.002-8.882 0-.123.013-.25.042-.37.07-.285.273-.448.546-.518.255-.066.515-.112.774-.165.733-.15 1.466-.296 2.2-.444l2.27-.46c.67-.134 1.34-.27 2.01-.403.22-.043.442-.088.663-.106.31-.025.523.17.554.482.008.073.012.148.012.223.002 1.91.002 3.822 0 5.732z"/></svg></a>
+            <a class="platform-link" data-service="youtube-music" href="https://music.youtube.com/search?q=Heartcore%20Solwoker%20Apostol%20Mrazb" target="_blank" rel="noopener noreferrer" aria-label="YouTube Music" title="YouTube Music" data-glitch-card data-glitch-shift="6" data-glitch-hover-only><span class="social-glitch" data-glitch-surface aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 0C5.376 0 0 5.376 0 12s5.376 12 12 12 12-5.376 12-12S18.624 0 12 0zm0 19.104c-3.924 0-7.104-3.18-7.104-7.104S8.076 4.896 12 4.896s7.104 3.18 7.104 7.104-3.18 7.104-7.104 7.104zm0-13.332c-3.432 0-6.228 2.796-6.228 6.228S8.568 18.228 12 18.228s6.228-2.796 6.228-6.228S15.432 5.772 12 5.772zM9.684 15.54V8.46L15.816 12l-6.132 3.54z"/></svg></a>
+            <a class="platform-link" data-service="soundcloud" href="https://soundcloud.com/solwokers/heartcore" target="_blank" rel="noopener noreferrer" aria-label="SoundCloud" title="SoundCloud" data-glitch-card data-glitch-shift="6" data-glitch-hover-only><span class="social-glitch" data-glitch-surface aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M23.999 14.165c-.052 1.796-1.612 3.169-3.4 3.169h-8.18a.68.68 0 0 1-.675-.683V7.862a.747.747 0 0 1 .452-.724s.75-.513 2.333-.513a5.364 5.364 0 0 1 2.763.755 5.433 5.433 0 0 1 2.57 3.54c.282-.08.574-.121.868-.12.884 0 1.73.358 2.347.992s.948 1.49.922 2.373ZM10.721 8.421c.247 2.98.427 5.697 0 8.672a.264.264 0 0 1-.53 0c-.395-2.946-.22-5.718 0-8.672a.264.264 0 0 1 .53 0ZM9.072 9.448c.285 2.659.37 4.986-.006 7.655a.277.277 0 0 1-.55 0c-.331-2.63-.256-5.02 0-7.655a.277.277 0 0 1 .556 0Zm-1.663-.257c.27 2.726.39 5.171 0 7.904a.266.266 0 0 1-.532 0c-.38-2.69-.257-5.21 0-7.904a.266.266 0 0 1 .532 0Zm-1.647.77a26.108 26.108 0 0 1-.008 7.147.272.272 0 0 1-.542 0 27.955 27.955 0 0 1 0-7.147.275.275 0 0 1 .55 0Zm-1.67 1.769c.421 1.865.228 3.5-.029 5.388a.257.257 0 0 1-.514 0c-.21-1.858-.398-3.549 0-5.389a.272.272 0 0 1 .543 0Zm-1.655-.273c.388 1.897.26 3.508-.01 5.412-.026.28-.514.283-.54 0-.244-1.878-.347-3.54-.01-5.412a.283.283 0 0 1 .56 0Zm-1.668.911c.4 1.268.257 2.292-.026 3.572a.257.257 0 0 1-.514 0c-.241-1.262-.354-2.312-.023-3.572a.283.283 0 0 1 .563 0Z"/></svg></a>
+          </span>
+        </article>
+
+        <article class="release release-soon" data-glitch-card>
+          <div class="release-cover" data-glitch-surface>
+            <span class="soon-mark" aria-hidden="true">?</span>
+          </div>
+          <h3 class="release-title" data-glitch-text data-i18n="soonTitle">Скоро</h3>
+          <span class="platforms" role="group" aria-label="Скоро на площадках" data-i18n-aria="soonAria">
+            <button class="platform-link" type="button" data-service="spotify" aria-label="Spotify" title="Spotify" aria-disabled="true" data-glitch-card data-glitch-shift="6" data-glitch-hover-only><span class="social-glitch" data-glitch-surface aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg></button>
+            <button class="platform-link" type="button" data-service="apple" aria-label="Apple Music" title="Apple Music" aria-disabled="true" data-glitch-card data-glitch-shift="6" data-glitch-hover-only><span class="social-glitch" data-glitch-surface aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M23.994 6.124a9.23 9.23 0 00-.24-2.19c-.317-1.31-1.062-2.31-2.18-3.043a5.022 5.022 0 00-1.877-.726 10.496 10.496 0 00-1.564-.15c-.04-.003-.083-.01-.124-.013H5.986c-.152.01-.303.017-.455.026-.747.043-1.49.123-2.193.4-1.336.53-2.3 1.452-2.865 2.78-.192.448-.292.925-.363 1.408-.056.392-.088.785-.1 1.18 0 .032-.007.062-.01.093v12.223c.01.14.017.283.027.424.05.815.154 1.624.497 2.373.65 1.42 1.738 2.353 3.234 2.801.42.127.856.187 1.293.228.555.053 1.11.06 1.667.06h11.03a12.5 12.5 0 001.57-.1c.822-.106 1.596-.35 2.295-.81a5.046 5.046 0 001.88-2.207c.186-.42.293-.87.37-1.324.113-.675.138-1.358.137-2.04-.002-3.8 0-7.595-.003-11.393zm-6.423 3.99v5.712c0 .417-.058.827-.244 1.206-.29.59-.76.962-1.388 1.14-.35.1-.706.157-1.07.173-.95.045-1.773-.6-1.943-1.536a1.88 1.88 0 011.038-2.022c.323-.16.67-.25 1.018-.324.378-.082.758-.153 1.134-.24.274-.063.457-.23.51-.516a.904.904 0 00.02-.193c0-1.815 0-3.63-.002-5.443a.725.725 0 00-.026-.185c-.04-.15-.15-.243-.304-.234-.16.01-.318.035-.475.066-.76.15-1.52.303-2.28.456l-2.325.47-1.374.278c-.016.003-.032.01-.048.013-.277.077-.377.203-.39.49-.002.042 0 .086 0 .13-.002 2.602 0 5.204-.003 7.805 0 .42-.047.836-.215 1.227-.278.64-.77 1.04-1.434 1.233-.35.1-.71.16-1.075.172-.96.036-1.755-.6-1.92-1.544-.14-.812.23-1.685 1.154-2.075.357-.15.73-.232 1.108-.31.287-.06.575-.116.86-.177.383-.083.583-.323.6-.714v-.15c0-2.96 0-5.922.002-8.882 0-.123.013-.25.042-.37.07-.285.273-.448.546-.518.255-.066.515-.112.774-.165.733-.15 1.466-.296 2.2-.444l2.27-.46c.67-.134 1.34-.27 2.01-.403.22-.043.442-.088.663-.106.31-.025.523.17.554.482.008.073.012.148.012.223.002 1.91.002 3.822 0 5.732z"/></svg></button>
+            <button class="platform-link" type="button" data-service="youtube-music" aria-label="YouTube Music" title="YouTube Music" aria-disabled="true" data-glitch-card data-glitch-shift="6" data-glitch-hover-only><span class="social-glitch" data-glitch-surface aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 0C5.376 0 0 5.376 0 12s5.376 12 12 12 12-5.376 12-12S18.624 0 12 0zm0 19.104c-3.924 0-7.104-3.18-7.104-7.104S8.076 4.896 12 4.896s7.104 3.18 7.104 7.104-3.18 7.104-7.104 7.104zm0-13.332c-3.432 0-6.228 2.796-6.228 6.228S8.568 18.228 12 18.228s6.228-2.796 6.228-6.228S15.432 5.772 12 5.772zM9.684 15.54V8.46L15.816 12l-6.132 3.54z"/></svg></button>
+            <button class="platform-link" type="button" data-service="soundcloud" aria-label="SoundCloud" title="SoundCloud" aria-disabled="true" data-glitch-card data-glitch-shift="6" data-glitch-hover-only><span class="social-glitch" data-glitch-surface aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M23.999 14.165c-.052 1.796-1.612 3.169-3.4 3.169h-8.18a.68.68 0 0 1-.675-.683V7.862a.747.747 0 0 1 .452-.724s.75-.513 2.333-.513a5.364 5.364 0 0 1 2.763.755 5.433 5.433 0 0 1 2.57 3.54c.282-.08.574-.121.868-.12.884 0 1.73.358 2.347.992s.948 1.49.922 2.373ZM10.721 8.421c.247 2.98.427 5.697 0 8.672a.264.264 0 0 1-.53 0c-.395-2.946-.22-5.718 0-8.672a.264.264 0 0 1 .53 0ZM9.072 9.448c.285 2.659.37 4.986-.006 7.655a.277.277 0 0 1-.55 0c-.331-2.63-.256-5.02 0-7.655a.277.277 0 0 1 .556 0Zm-1.663-.257c.27 2.726.39 5.171 0 7.904a.266.266 0 0 1-.532 0c-.38-2.69-.257-5.21 0-7.904a.266.266 0 0 1 .532 0Zm-1.647.77a26.108 26.108 0 0 1-.008 7.147.272.272 0 0 1-.542 0 27.955 27.955 0 0 1 0-7.147.275.275 0 0 1 .55 0Zm-1.67 1.769c.421 1.865.228 3.5-.029 5.388a.257.257 0 0 1-.514 0c-.21-1.858-.398-3.549 0-5.389a.272.272 0 0 1 .543 0Zm-1.655-.273c.388 1.897.26 3.508-.01 5.412-.026.28-.514.283-.54 0-.244-1.878-.347-3.54-.01-5.412a.283.283 0 0 1 .56 0Zm-1.668.911c.4 1.268.257 2.292-.026 3.572a.257.257 0 0 1-.514 0c-.241-1.262-.354-2.312-.023-3.572a.283.283 0 0 1 .563 0Z"/></svg></button>
           </span>
         </article>
       </div>
@@ -962,11 +1112,31 @@
   </main>
 
   <footer class="footer">
-    <span>© 2026 Solwoker</span>
-    <span class="footer-center"></span>
-    <span class="footer-right">SOLWOKER.COM</span>
+    <div class="footer-top">
+      <a class="footer-logo" href="#top" aria-label="Главная Solwoker" data-i18n-aria="homeAria" data-glitch-card data-glitch-shift="8"><span class="logo-mark" data-glitch-surface><img src="images/sol.svg" width="581" height="908" alt="" loading="lazy" /></span></a>
+      <nav class="footer-nav" aria-label="Навигация в подвале" data-i18n-aria="footerNavAria">
+        <a href="#socials" data-i18n="navSocials">Соцсети</a>
+        <a href="#music" data-i18n="navMusic">Музыка</a>
+      </nav>
+      <div class="footer-socials" role="group" aria-label="Соцсети" data-i18n-aria="socialsTitle">
+        <a class="platform-link" data-platform="youtube" aria-label="Официальный YouTube-канал Solwoker" data-i18n-aria="youtubeAria" title="Официальный YouTube-канал Solwoker" href="https://www.youtube.com/@solwoker" target="_blank" rel="noopener noreferrer" data-glitch-card data-glitch-shift="6" data-glitch-hover-only><span class="social-glitch" data-glitch-surface aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
+        <a class="platform-link" data-platform="instagram" aria-label="Официальный профиль Solwoker в Instagram" data-i18n-aria="instagramAria" title="Официальный профиль Solwoker в Instagram" href="https://www.instagram.com/solwoker_/" target="_blank" rel="noopener noreferrer" data-glitch-card data-glitch-shift="6" data-glitch-hover-only><span class="social-glitch" data-glitch-surface aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg></a>
+        <a class="platform-link" data-platform="twitch" aria-label="Официальный Twitch-канал Solwoker" data-i18n-aria="twitchAria" title="Официальный Twitch-канал Solwoker" href="https://www.twitch.tv/solwokers" target="_blank" rel="noopener noreferrer" data-glitch-card data-glitch-shift="6" data-glitch-hover-only><span class="social-glitch" data-glitch-surface aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/></svg></a>
+        <a class="platform-link" data-platform="tiktok" aria-label="Официальный профиль Solwoker в TikTok" data-i18n-aria="tiktokAria" title="Официальный профиль Solwoker в TikTok" href="https://www.tiktok.com/@solwoker" target="_blank" rel="noopener noreferrer" data-glitch-card data-glitch-shift="6" data-glitch-hover-only><span class="social-glitch" data-glitch-surface aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></a>
+        <a class="platform-link" data-platform="telegram" aria-label="Официальный Telegram-канал Solwoker" data-i18n-aria="telegramAria" title="Официальный Telegram-канал Solwoker" href="https://t.me/solwoker" target="_blank" rel="noopener noreferrer" data-glitch-card data-glitch-shift="6" data-glitch-hover-only><span class="social-glitch" data-glitch-surface aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg></a>
+      </div>
+    </div>
+    <div class="footer-wordmark" data-glitch-card>
+      <p class="footer-mark" data-glitch-surface data-text="Solwoker" aria-hidden="true"><span data-glitch-text>Solwoker</span></p>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Solwoker</span>
+      <span>solwoker.com</span>
+    </div>
   </footer>
 
+  <script src="vendor/gsap.min.js"></script>
+  <script src="vendor/ScrollTrigger.min.js"></script>
   <script>
     (() => {
       const translations = {
@@ -977,26 +1147,17 @@
           navAria: "Основная навигация",
           navSocials: "Соцсети",
           navMusic: "Музыка",
-          eyebrow: "Артист / Автор",
-          heroMetaAria: "Краткая информация об артисте",
-          heroMeta: "музыка / соцсети / релизы",
-          socialKicker: "01 / Сеть",
+          footerNavAria: "Навигация в подвале",
           socialsTitle: "Соцсети",
-          socialCount: "05 каналов",
           youtubeAria: "Официальный YouTube-канал Solwoker",
-          youtubeMeta: "видео / канал",
           instagramAria: "Официальный профиль Solwoker в Instagram",
-          instagramMeta: "соцсеть / профиль",
           twitchAria: "Официальный Twitch-канал Solwoker",
-          twitchMeta: "стримы / канал",
           tiktokAria: "Официальный профиль Solwoker в TikTok",
-          tiktokMeta: "видео / профиль",
           telegramAria: "Официальный Telegram-канал Solwoker",
           telegramTitle: "Telegram",
-          telegramMeta: "канал / обновления",
-          musicKicker: "02 / Аудиоархив",
           musicTitle: "Музыка",
-          musicCount: "02 релиза",
+          soonTitle: "Скоро",
+          soonAria: "Скоро на площадках",
           distanceAria: "Слушать Distance Falling",
           heartcoreAria: "Слушать Heartcore"
         },
@@ -1007,26 +1168,17 @@
           navAria: "Primary navigation",
           navSocials: "Socials",
           navMusic: "Music",
-          eyebrow: "Artist / Creator",
-          heroMetaAria: "Artist summary",
-          heroMeta: "music / socials / releases",
-          socialKicker: "01 / Network",
+          footerNavAria: "Footer navigation",
           socialsTitle: "Socials",
-          socialCount: "05 channels",
           youtubeAria: "Solwoker official YouTube channel",
-          youtubeMeta: "video / channel",
           instagramAria: "Solwoker official Instagram profile",
-          instagramMeta: "social / profile",
           twitchAria: "Solwoker official Twitch channel",
-          twitchMeta: "live / channel",
           tiktokAria: "Solwoker official TikTok profile",
-          tiktokMeta: "video / profile",
           telegramAria: "Solwoker official Telegram channel",
           telegramTitle: "Telegram Channel",
-          telegramMeta: "channel / updates",
-          musicKicker: "02 / Audio archive",
           musicTitle: "Music",
-          musicCount: "02 releases",
+          soonTitle: "Soon",
+          soonAria: "Coming soon to platforms",
           distanceAria: "Listen to Distance Falling",
           heartcoreAria: "Listen to Heartcore"
         }
@@ -1052,7 +1204,11 @@
           if (t[key] != null) el.setAttribute("aria-label", t[key]);
         });
 
-        button.textContent = lang === "ru" ? "RU" : "EN";
+        button.dataset.lang = lang;
+        button.querySelectorAll(".lang-code").forEach((el) => {
+          if (el.textContent.toLowerCase() === lang) el.setAttribute("aria-current", "true");
+          else el.removeAttribute("aria-current");
+        });
         button.setAttribute("aria-label", lang === "ru" ? "Switch to English" : "Переключить на русский");
         if (persist) localStorage.setItem("solwoker-lang", lang);
       }
@@ -1073,6 +1229,303 @@
       button.addEventListener("click", () => {
         const next = document.documentElement.lang === "ru" ? "en" : "ru";
         setLanguage(next);
+        document.dispatchEvent(new CustomEvent("langchange"));
+      });
+    })();
+
+    /* Hero parallax ported from the Parallax project (GSAP + ScrollTrigger) */
+    (() => {
+      if (!window.gsap || !window.ScrollTrigger) return;
+      gsap.registerPlugin(ScrollTrigger);
+      const media = gsap.matchMedia();
+      media.add("(prefers-reduced-motion: no-preference)", () => {
+        const trigger = document.querySelector("[data-parallax-layers]");
+        const timeline = gsap.timeline({
+          scrollTrigger: { trigger, start: "top top", end: "bottom top", scrub: true, invalidateOnRefresh: true }
+        });
+        [{ layer: "1", yPercent: 70 }, { layer: "2", yPercent: 55 }, { layer: "3", yPercent: 30 }, { layer: "4", yPercent: 3 }, { layer: "5", yPercent: 3 }].forEach(({ layer, yPercent }) => {
+          timeline.to(trigger.querySelectorAll(`[data-parallax-layer="${layer}"]`), {
+            y: () => trigger.getBoundingClientRect().height * yPercent / 100,
+            ease: "none"
+          }, 0);
+        });
+      });
+    })();
+
+    /* Glitch: random bursts on the hero title, hover and scroll-in bursts on releases */
+    (() => {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const NOISE = "█▓▒░#/\\<>*+=01";
+      const rand = (min, max) => min + Math.random() * (max - min);
+      const pick = (chars) => chars[Math.floor(Math.random() * chars.length)];
+      const LAYER_VARS = ["t", "b", "x", "o"];
+      const GLITCH_LINGER = 300; // ms a hover glitch keeps running after the pointer leaves
+
+      // soft: thin, faint, short-throw tears for cover art
+      function tearBand(el, layer, maxShift, soft = false) {
+        const top = rand(0, 90);
+        const height = soft ? rand(2, 9) : rand(3, 28);
+        el.style.setProperty(`--${layer}-t`, `${top}%`);
+        el.style.setProperty(`--${layer}-b`, `${Math.max(0, 100 - top - height)}%`);
+        el.style.setProperty(`--${layer}-x`, `${rand(-1, 1) * maxShift}px`);
+        el.style.setProperty(`--${layer}-o`, Math.random() < (soft ? 0.55 : 0.85) ? (soft ? "0.35" : "1") : "0");
+      }
+
+      function resetBands(el) {
+        for (const layer of ["a", "b"]) for (const v of LAYER_VARS) el.style.removeProperty(`--${layer}-${v}`);
+        el.style.removeProperty("--jx");
+        el.style.removeProperty("--sk");
+      }
+
+      // Writes text frames into a node; stops quietly if something else (the language switch) changed it.
+      function textWriter(node) {
+        const target = node.textContent;
+        let written = target;
+        return {
+          target,
+          write(value) {
+            if (node.textContent !== written) return false;
+            node.textContent = written = value;
+            return true;
+          }
+        };
+      }
+
+      const scrambled = (text, amount) => [...text].map((c) => (c.trim() && Math.random() < amount ? pick(NOISE) : c)).join("");
+
+      function burst(el, textNode, frames, maxShift, done, soft = false) {
+        const writer = textNode && textWriter(textNode);
+        let frame = 0;
+        const id = setInterval(() => {
+          if (frame++ >= frames) {
+            clearInterval(id);
+            resetBands(el);
+            if (writer) writer.write(writer.target);
+            if (done) done();
+            return;
+          }
+          tearBand(el, "a", maxShift, soft);
+          tearBand(el, "b", maxShift, soft);
+          el.style.setProperty("--jx", `${rand(-1, 1) * maxShift * 0.35}px`);
+          el.style.setProperty("--sk", `${rand(-1, 1) * 5}deg`);
+          if (writer) writer.write(Math.random() < 0.55 ? scrambled(writer.target, 0.3) : writer.target);
+        }, 45);
+      }
+
+      // Text resolves from noise, left to right. The noise shuffles each word's own letters, so
+      // word widths (and line wraps) stay the same; the height is also held while decoding.
+      const shuffleWords = (text) => text.split(/(\s+)/).map((part) => {
+        if (!part.trim()) return part;
+        const chars = [...part];
+        for (let i = chars.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [chars[i], chars[j]] = [chars[j], chars[i]];
+        }
+        return chars.join("");
+      }).join("");
+      function decode(node) {
+        if (!node || node.dataset.decoding) return;
+        const writer = textWriter(node);
+        const steps = 12;
+        let step = 0;
+        node.dataset.decoding = "1";
+        node.style.height = `${node.offsetHeight}px`;
+        const id = setInterval(() => {
+          step++;
+          // Resolve whole-word prefixes only, so a word is never split between solved and shuffled parts.
+          const words = writer.target.split(/(\s+)/);
+          const solvedWords = Math.floor((words.length * step) / steps);
+          const ok = writer.write(words.slice(0, solvedWords).join("") + shuffleWords(words.slice(solvedWords).join("")));
+          if (!ok || step >= steps) {
+            clearInterval(id);
+            if (ok) writer.write(writer.target);
+            node.style.removeProperty("height");
+            delete node.dataset.decoding;
+          }
+        }, 38);
+      }
+
+      // Intro "digital break": a few copies of the hero scene, clipped to grid-aligned blocks,
+      // jump slightly and get inverted or blown out for a moment.
+      function digitalBreak(hero, duration) {
+        const scene = hero && hero.querySelector(".hero-layers");
+        if (!scene) return;
+        const host = document.createElement("div");
+        host.className = "glitch-blocks";
+        host.setAttribute("aria-hidden", "true");
+        const blocks = Array.from({ length: 9 }, () => {
+          const block = scene.cloneNode(true);
+          block.className = "glitch-block";
+          block.removeAttribute("data-parallax-layers");
+          block.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
+          host.appendChild(block);
+          return block;
+        });
+        hero.appendChild(host);
+        const COLS = 12;
+        const ROWS = 8;
+        const looks = ["none", "none", "none", "none", "invert(1)", "contrast(2) brightness(1.25)", "grayscale(1) contrast(2.5)"];
+        const start = performance.now();
+        const frame = () => {
+          if (performance.now() - start > duration) {
+            host.remove();
+            return;
+          }
+          for (const block of blocks) {
+            if (Math.random() < 0.45) {
+              block.style.opacity = "0";
+              continue;
+            }
+            const col = Math.floor(rand(0, COLS));
+            const row = Math.floor(rand(0, ROWS));
+            const w = Math.ceil(rand(1, 2));
+            const h = Math.ceil(rand(0.5, 1));
+            const left = (col / COLS) * 100;
+            const top = (row / ROWS) * 100;
+            const right = Math.max(0, 100 - ((col + w) / COLS) * 100);
+            const bottom = Math.max(0, 100 - ((row + h) / ROWS) * 100);
+            block.style.clipPath = `inset(${top}% ${right}% ${bottom}% ${left}%)`;
+            block.style.transform = `translateX(${Math.round(rand(-1, 1)) * (100 / COLS) * 0.5}%)`;
+            block.style.filter = pick(looks);
+            block.style.opacity = "0.85";
+          }
+          setTimeout(frame, 45);
+        };
+        frame();
+      }
+
+      const heroTitle = document.querySelector("h1[data-text]");
+      if (heroTitle) {
+        const word = heroTitle.querySelector("span");
+        // Skip bursts while the hero is scrolled out of view or the tab is hidden.
+        let heroVisible = true;
+        new IntersectionObserver(([entry]) => { heroVisible = entry.isIntersecting; }).observe(heroTitle.closest(".hero"));
+        const schedule = () => setTimeout(() => {
+          if (document.hidden || !heroVisible) return schedule();
+          burst(heroTitle, word, Math.round(rand(4, 12)), 22, schedule);
+        }, rand(1400, 4600));
+        setTimeout(() => {
+          digitalBreak(heroTitle.closest(".hero"), 320);
+          const logoMark = document.querySelector(".logo-mark");
+          if (logoMark) burst(logoMark, null, 7, 6);
+          burst(heroTitle, word, 7, 18, schedule);
+        }, 4050);
+      }
+
+      // Section titles: one burst the first time each title scrolls into view, then never again.
+      const titleReveal = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          titleReveal.unobserve(entry.target);
+          entry.target.dataset.text = entry.target.textContent;
+          burst(entry.target, entry.target, 7, 16);
+        }
+      }, { threshold: 0.6 });
+      document.querySelectorAll(".section-head h2").forEach((title) => titleReveal.observe(title));
+
+      // Language switch: the white block jerks, and texts in view decode into the new language.
+      const langSwitch = document.getElementById("lang-switch");
+      document.addEventListener("langchange", () => {
+        if (langSwitch) {
+          langSwitch.classList.remove("is-glitching");
+          void langSwitch.offsetWidth;
+          langSwitch.classList.add("is-glitching");
+        }
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const box = el.getBoundingClientRect();
+          if (box.bottom > 0 && box.top < window.innerHeight && el.children.length === 0) decode(el);
+        });
+      });
+      if (langSwitch) langSwitch.addEventListener("animationend", () => langSwitch.classList.remove("is-glitching"));
+
+      // Intro name on the black screen: a few bursts, the last one right before it fades out (CSS, ~1.65–2.1s).
+      const intro = document.querySelector(".intro");
+      const introName = intro && intro.querySelector(".intro-name");
+      if (introName) {
+        const introWord = introName.querySelector("span");
+        [[500, 5, 16], [950, 4, 12], [1400, 8, 26]].forEach(([at, frames, shift]) => {
+          setTimeout(() => burst(introName, introWord, frames, shift), at);
+        });
+        // Scrolling is freed while the black is already mostly gone; the overlay itself stays until its fade ends.
+        const unlockScroll = () => document.documentElement.classList.remove("intro-lock");
+        const removeIntro = () => {
+          unlockScroll();
+          intro.remove();
+        };
+        setTimeout(unlockScroll, 2900);
+        intro.addEventListener("animationend", (e) => {
+          if (e.target === intro) removeIntro();
+        });
+        setTimeout(removeIntro, 6000); // safety net if the animation event never fires
+      }
+
+      const reveal = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          reveal.unobserve(entry.target);
+          const surface = entry.target.querySelector("[data-glitch-surface]");
+          if (surface) burst(surface, entry.target.querySelector(".soon-mark"), 5, 5, null, entry.target.classList.contains("release"));
+          decode(entry.target.querySelector("[data-glitch-text]"));
+        }
+      }, { threshold: 0.5 });
+
+      document.querySelectorAll("[data-glitch-card]").forEach((card) => {
+        const surface = card.querySelector("[data-glitch-surface]");
+        const text = card.querySelector("[data-glitch-text]");
+        const mark = card.querySelector(".soon-mark");
+        const soft = card.classList.contains("release");
+        let timer = 0;
+        let lingerTimer = 0;
+        const start = () => {
+          clearTimeout(lingerTimer);
+          lingerTimer = 0;
+          if (timer) return;
+          decode(text);
+          if (!surface) return;
+          const shift = Number(card.dataset.glitchShift) || (soft ? 5 : 16);
+          timer = setInterval(() => {
+            tearBand(surface, "a", shift, soft);
+            tearBand(surface, "b", shift, soft);
+            if (mark) {
+              mark.textContent = Math.random() < 0.6 ? pick("?#%█▓▒") : "?";
+              mark.style.transform = `translateX(${rand(-1, 1) * 8}px)`;
+            }
+          }, soft ? 120 : 70);
+        };
+        const stopNow = () => {
+          clearInterval(timer);
+          timer = 0;
+          if (surface) resetBands(surface);
+          if (mark) {
+            mark.textContent = "?";
+            mark.style.removeProperty("transform");
+          }
+        };
+        // Keep glitching for a moment after the pointer or focus leaves.
+        const stop = () => {
+          clearTimeout(lingerTimer);
+          lingerTimer = setTimeout(stopNow, GLITCH_LINGER);
+        };
+        card.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") start(); });
+        card.addEventListener("pointerleave", stop);
+        card.addEventListener("focusin", start);
+        card.addEventListener("focusout", (e) => { if (!card.contains(e.relatedTarget)) stop(); });
+        if (!card.hasAttribute("data-glitch-hover-only")) reveal.observe(card);
+      });
+
+      // CSS-only hover glitch on the language codes lingers via a class after leaving.
+      document.querySelectorAll(".lang-switch").forEach((el) => {
+        let lingerTimer = 0;
+        el.addEventListener("pointerenter", () => {
+          clearTimeout(lingerTimer);
+          el.classList.remove("glitch-linger");
+        });
+        el.addEventListener("pointerleave", (e) => {
+          if (e.pointerType !== "mouse") return;
+          el.classList.add("glitch-linger");
+          clearTimeout(lingerTimer);
+          lingerTimer = setTimeout(() => el.classList.remove("glitch-linger"), GLITCH_LINGER);
+        });
       });
     })();
 
@@ -1152,8 +1605,7 @@
           const platform = match[1];
           if (lockedPlatforms.has(platform)) continue;
 
-          const element = document.querySelector(selectors[platform]);
-          if (element) element.href = url;
+          document.querySelectorAll(selectors[platform]).forEach((element) => { element.href = url; });
         }
       }
 
