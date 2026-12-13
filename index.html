@@ -98,10 +98,14 @@
     html {
       scroll-behavior: smooth;
       background: var(--bg);
+      scrollbar-width: none; /* hide the page scrollbar (Firefox); scrolling still works */
     }
+
+    html::-webkit-scrollbar { display: none; } /* Chrome, Edge, Safari */
 
     body {
       margin: 0;
+      min-height: 100vh;
       min-height: 100svh;
       background: var(--bg);
       color: var(--fg);
@@ -185,6 +189,13 @@
       position: absolute;
       inset: 0;
     }
+
+    /* Copies of the scene must not each get their own GPU layer */
+    .glitch-block .layer,
+    .glitch-block .hero-title { will-change: auto; }
+
+    /* Touch devices ("lite"): no blurred shadow repainted on every title glitch frame */
+    .lite .hero-title { text-shadow: none; }
 
     a { color: inherit; text-decoration: none; }
 
@@ -439,6 +450,7 @@
 
     .hero {
       position: relative;
+      height: 100vh; /* fallback for iOS < 15.4 without svh */
       height: 100svh;
       min-height: 480px;
       overflow: hidden;
@@ -992,6 +1004,8 @@
   <script>
     // Page can't be scrolled while the intro is on screen (the intro is hidden under reduced motion).
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("intro-lock");
+    // Phones and tablets get a lighter set of effects (see .lite rules and the glitch script).
+    if (window.matchMedia("(hover: none) and (pointer: coarse)").matches) document.documentElement.classList.add("lite");
   </script>
   <header class="header">
     <a class="logo" href="#top" aria-label="Главная Solwoker" data-i18n-aria="homeAria" data-glitch-card data-glitch-shift="6"><span class="logo-mark" data-glitch-surface><img src="images/sol.svg" width="581" height="908" alt="" /></span></a>
@@ -1241,15 +1255,20 @@
     (() => {
       if (!window.gsap || !window.ScrollTrigger) return;
       gsap.registerPlugin(ScrollTrigger);
+      // Don't recalculate when the mobile address bar shows/hides (a common source of scroll jank on iOS).
+      ScrollTrigger.config({ ignoreMobileResize: true });
       const media = gsap.matchMedia();
       media.add("(prefers-reduced-motion: no-preference)", () => {
         const trigger = document.querySelector("[data-parallax-layers]");
         const timeline = gsap.timeline({
-          scrollTrigger: { trigger, start: "top top", end: "bottom top", scrub: true, invalidateOnRefresh: true }
+          // On touch devices the scroll runs apart from JS, so layers jump between updates;
+          // a short scrub lag lets them glide to the scroll position instead.
+          scrollTrigger: { trigger, start: "top top", end: "bottom top", scrub: document.documentElement.classList.contains("lite") ? 0.6 : true, invalidateOnRefresh: true }
         });
         [{ layer: "1", yPercent: 70 }, { layer: "2", yPercent: 55 }, { layer: "3", yPercent: 30 }, { layer: "4", yPercent: 3 }, { layer: "5", yPercent: 3 }].forEach(({ layer, yPercent }) => {
           timeline.to(trigger.querySelectorAll(`[data-parallax-layer="${layer}"]`), {
             y: () => trigger.getBoundingClientRect().height * yPercent / 100,
+            force3D: true,
             ease: "none"
           }, 0);
         });
@@ -1404,12 +1423,14 @@
         // Skip bursts while the hero is scrolled out of view or the tab is hidden.
         let heroVisible = true;
         new IntersectionObserver(([entry]) => { heroVisible = entry.isIntersecting; }).observe(heroTitle.closest(".hero"));
+        const lite = document.documentElement.classList.contains("lite");
         const schedule = () => setTimeout(() => {
           if (document.hidden || !heroVisible) return schedule();
           burst(heroTitle, word, Math.round(rand(4, 12)), 22, schedule);
-        }, rand(1400, 4600));
+        }, lite ? rand(3500, 7000) : rand(1400, 4600));
         setTimeout(() => {
-          digitalBreak(heroTitle.closest(".hero"), 320);
+          // The block break clones the whole scene; too heavy for older phones.
+          if (!lite) digitalBreak(heroTitle.closest(".hero"), 320);
           const logoMark = document.querySelector(".logo-mark");
           if (logoMark) burst(logoMark, null, 7, 6);
           burst(heroTitle, word, 7, 18, schedule);
