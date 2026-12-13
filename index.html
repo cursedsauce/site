@@ -31,7 +31,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,400..700&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=Inter:wght@800;900&amp;display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,400..700&amp;family=Inter:wght@800;900&amp;display=swap" />
 
   <script type="application/ld+json">
   {
@@ -88,7 +88,6 @@
       --muted: rgba(255,255,255,.58);
       --dim: rgba(255,255,255,.55);
       --pad: clamp(1rem, 2vw, 2rem);
-      --mono: "IBM Plex Mono", monospace;
       --sans: "Inter", Arial, Helvetica, sans-serif;
       --gray-sans: "Google Sans Flex", "Google Sans", Arial, Helvetica, sans-serif;
     }
@@ -209,7 +208,7 @@
       align-items: center;
       height: 4.4rem;
       padding-inline: var(--pad);
-      font: 500 .72rem/1 var(--mono);
+      font: 500 .72rem/1 var(--gray-sans);
       letter-spacing: .1em;
       text-transform: uppercase;
       background: linear-gradient(to bottom, rgba(0,0,0,.7), rgba(0,0,0,0));
@@ -247,7 +246,7 @@
       display: flex;
       gap: .25rem;
       color: var(--muted);
-      font: 500 .72rem/1 var(--mono);
+      font: 500 .72rem/1 var(--gray-sans);
       letter-spacing: .1em;
       text-transform: uppercase;
     }
@@ -345,7 +344,7 @@
       gap: 1rem;
       margin-top: 1rem;
       color: var(--dim);
-      font: 400 .7rem/1 var(--mono);
+      font: 400 .7rem/1 var(--gray-sans);
       letter-spacing: .1em;
       text-transform: uppercase;
     }
@@ -731,7 +730,7 @@
     .release-artists {
       margin: .6rem 0 1rem;
       color: var(--muted);
-      font: 400 .75rem/1.5 var(--mono);
+      font: 400 .75rem/1.5 var(--gray-sans);
       letter-spacing: .1em;
       text-transform: uppercase;
     }
@@ -882,7 +881,7 @@
       grid-template-columns: repeat(2, 2.6rem);
       align-items: center;
       background: transparent;
-      font: 500 .72rem/1 var(--mono);
+      font: 500 .72rem/1 var(--gray-sans);
       letter-spacing: .1em;
       text-transform: uppercase;
       cursor: pointer;
@@ -1259,11 +1258,25 @@
       ScrollTrigger.config({ ignoreMobileResize: true });
       const media = gsap.matchMedia();
       media.add("(prefers-reduced-motion: no-preference)", () => {
+        // iOS Safari scrolls on its own thread, so JS-moved layers jitter or trail the finger.
+        // normalizeScroll moves scrolling onto the JS thread, keeping layers in sync with it.
+        // Enabled on touch devices only, and only after the intro has released the scroll lock.
+        const root = document.documentElement;
+        if (root.classList.contains("lite")) {
+          const syncScroll = () => ScrollTrigger.normalizeScroll(true);
+          if (!root.classList.contains("intro-lock")) syncScroll();
+          else {
+            const waitForUnlock = new MutationObserver(() => {
+              if (root.classList.contains("intro-lock")) return;
+              waitForUnlock.disconnect();
+              syncScroll();
+            });
+            waitForUnlock.observe(root, { attributes: true, attributeFilter: ["class"] });
+          }
+        }
         const trigger = document.querySelector("[data-parallax-layers]");
         const timeline = gsap.timeline({
-          // On touch devices the scroll runs apart from JS, so layers jump between updates;
-          // a short scrub lag lets them glide to the scroll position instead.
-          scrollTrigger: { trigger, start: "top top", end: "bottom top", scrub: document.documentElement.classList.contains("lite") ? 0.6 : true, invalidateOnRefresh: true }
+          scrollTrigger: { trigger, start: "top top", end: "bottom top", scrub: true, invalidateOnRefresh: true }
         });
         [{ layer: "1", yPercent: 70 }, { layer: "2", yPercent: 55 }, { layer: "3", yPercent: 30 }, { layer: "4", yPercent: 3 }, { layer: "5", yPercent: 3 }].forEach(({ layer, yPercent }) => {
           timeline.to(trigger.querySelectorAll(`[data-parallax-layer="${layer}"]`), {
