@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Solwoker — музыка, релизы, и соцсети</title>
+  <title>Solwoker — музыка, релизы и соцсети</title>
   <meta name="description" content="Официальный сайт Solwoker: музыка и релизы Distance Falling и Heartcore, ссылки на Spotify, Apple Music, YouTube Music, SoundCloud, YouTube, Instagram, Twitch, TikTok и Telegram." />
   <meta name="author" content="Solwoker" />
   <meta name="application-name" content="Solwoker" />
@@ -24,10 +24,17 @@
   <meta property="og:locale" content="ru_RU" />
   <meta property="og:locale:alternate" content="en_US" />
   <meta property="og:url" content="https://solwoker.com/" />
+  <meta property="og:image" content="https://solwoker.com/images/og.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Solwoker — силуэт человека в худи с логотипом на фоне звёздного неба" />
 
-  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Solwoker — музыка и релизы" />
   <meta name="twitter:description" content="Официальный сайт Solwoker: музыка, релизы и ссылки на соцсети." />
+  <meta name="twitter:image" content="https://solwoker.com/images/og.jpg" />
+  <meta name="twitter:image:alt" content="Solwoker — силуэт человека в худи с логотипом на фоне звёздного неба" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -44,6 +51,8 @@
         "alternateName": "@solwoker",
         "description": "Артист и автор",
         "url": "https://solwoker.com/",
+        "image": "https://solwoker.com/images/og.jpg",
+        "mainEntityOfPage": { "@id": "https://solwoker.com/#webpage" },
         "sameAs": [
           "https://www.youtube.com/@solwoker",
           "https://www.instagram.com/solwoker_/",
@@ -60,20 +69,38 @@
         "url": "https://solwoker.com/",
         "description": "Официальный сайт Solwoker — музыка, релизы и социальные сети.",
         "inLanguage": ["ru", "en"],
+        "publisher": { "@id": "https://solwoker.com/#solwoker" },
         "about": { "@id": "https://solwoker.com/#solwoker" }
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://solwoker.com/#webpage",
+        "url": "https://solwoker.com/",
+        "name": "Solwoker — музыка, релизы и соцсети",
+        "isPartOf": { "@id": "https://solwoker.com/#website" },
+        "about": { "@id": "https://solwoker.com/#solwoker" },
+        "primaryImageOfPage": { "@type": "ImageObject", "url": "https://solwoker.com/images/og.jpg", "width": 1200, "height": 630 },
+        "inLanguage": "ru"
       },
       {
         "@type": "MusicRecording",
         "name": "Distance Falling",
-        "duration": "PT1M38S",
+        "url": "https://solwoker.com/#music",
+        "image": "https://solwoker.com/images/covers/distance-falling.webp",
+        "datePublished": "2026",
         "byArtist": { "@id": "https://solwoker.com/#solwoker" }
       },
       {
         "@type": "MusicRecording",
         "name": "Heartcore",
-        "duration": "PT1M32S",
         "url": "https://soundcloud.com/solwokers/heartcore",
-        "byArtist": { "@id": "https://solwoker.com/#solwoker" }
+        "image": "https://solwoker.com/images/covers/heartcore.webp",
+        "datePublished": "2025",
+        "byArtist": [
+          { "@id": "https://solwoker.com/#solwoker" },
+          { "@type": "Person", "name": "Apostol" },
+          { "@type": "Person", "name": "Mrazb" }
+        ]
       }
     ]
   }
