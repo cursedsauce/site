@@ -196,6 +196,19 @@
     /* Touch devices ("lite"): no blurred shadow repainted on every title glitch frame */
     .lite .hero-title { text-shadow: none; }
 
+    /* Touch devices: parallax without JS. Sky and nebula are fixed to the screen and seen through
+       the hero "window" (clip-path clips fixed descendants), while the figure, rocks and title scroll
+       natively. The browser does all the motion, so it stays smooth and in sync with the finger. */
+    .lite .hero { clip-path: inset(0); }
+
+    .lite .hero [data-parallax-layer="1"],
+    .lite .hero [data-parallax-layer="2"] {
+      position: fixed;
+      inset: 0 0 auto;
+      height: 100vh;
+      height: 100lvh; /* large viewport: no rescale when the address bar shows/hides */
+    }
+
     a { color: inherit; text-decoration: none; }
 
     /* Header floats over the hero scene; a soft top shade keeps it readable */
@@ -1057,7 +1070,7 @@
           <span class="social-glitch" data-glitch-surface aria-hidden="true"></span>
           <svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/></svg>
           <span class="social-name" data-glitch-text>Twitch</span>
-          <span class="social-handle">solwokers</span>
+          <span class="social-handle">@solwokers</span>
         </a>
 
         <a class="social" data-platform="tiktok" aria-label="Официальный профиль Solwoker в TikTok" data-i18n-aria="tiktokAria" href="https://www.tiktok.com/@solwoker" target="_blank" rel="noopener noreferrer" data-glitch-card>
@@ -1258,22 +1271,8 @@
       ScrollTrigger.config({ ignoreMobileResize: true });
       const media = gsap.matchMedia();
       media.add("(prefers-reduced-motion: no-preference)", () => {
-        // iOS Safari scrolls on its own thread, so JS-moved layers jitter or trail the finger.
-        // normalizeScroll moves scrolling onto the JS thread, keeping layers in sync with it.
-        // Enabled on touch devices only, and only after the intro has released the scroll lock.
-        const root = document.documentElement;
-        if (root.classList.contains("lite")) {
-          const syncScroll = () => ScrollTrigger.normalizeScroll(true);
-          if (!root.classList.contains("intro-lock")) syncScroll();
-          else {
-            const waitForUnlock = new MutationObserver(() => {
-              if (root.classList.contains("intro-lock")) return;
-              waitForUnlock.disconnect();
-              syncScroll();
-            });
-            waitForUnlock.observe(root, { attributes: true, attributeFilter: ["class"] });
-          }
-        }
+        // Touch devices use the CSS-only parallax (.lite rules): JS-moved layers jitter in iOS Safari.
+        if (document.documentElement.classList.contains("lite")) return;
         const trigger = document.querySelector("[data-parallax-layers]");
         const timeline = gsap.timeline({
           scrollTrigger: { trigger, start: "top top", end: "bottom top", scrub: true, invalidateOnRefresh: true }
