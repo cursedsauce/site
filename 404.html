@@ -98,9 +98,8 @@
       color: var(--muted);
     }
 
-    /* Nav items and the home link: a white block snaps in behind the label */
-    .header-center a,
-    .home {
+    /* Nav items: a white block snaps in behind the label */
+    .header-center a {
       position: relative;
       isolation: isolate;
       display: inline-flex;
@@ -109,8 +108,7 @@
       padding-inline: .75rem;
     }
 
-    .header-center a::after,
-    .home::after {
+    .header-center a::after {
       content: "";
       position: absolute;
       z-index: -1;
@@ -123,17 +121,13 @@
     }
 
     .header-center a:hover,
-    .header-center a:focus-visible,
-    .home:hover,
-    .home:focus-visible {
+    .header-center a:focus-visible {
       color: #000;
       outline: none;
     }
 
     .header-center a:hover::after,
-    .header-center a:focus-visible::after,
-    .home:hover::after,
-    .home:focus-visible::after { transform: translateY(-50%) scaleX(1); }
+    .header-center a:focus-visible::after { transform: translateY(-50%) scaleX(1); }
 
     /* The hero scene without the figure: nobody is here */
     .hero {
@@ -213,19 +207,35 @@
 
     .message {
       margin: 0;
-      color: rgba(255,255,255,.8); /* brighter than --muted: it sits on the light nebula */
+      padding: .5rem .9rem;
+      background: #000; /* solid plate: plain text gets lost in the nebula */
+      color: var(--fg);
       font: 500 .8rem/1.5 var(--gray-sans);
       letter-spacing: .1em;
       text-transform: uppercase;
       text-wrap: balance;
     }
 
+    /* Solid white tile, inverting on hover, like the site's other controls in reverse */
     .home {
-      font: 500 .72rem/1 var(--gray-sans);
+      display: inline-flex;
+      align-items: center;
+      min-height: 3rem;
+      padding-inline: 2rem;
+      background: #fff;
+      color: #000;
+      font: 700 .8rem/1 var(--gray-sans);
       letter-spacing: .1em;
       text-transform: uppercase;
       text-shadow: none;
-      transition: transform .16s cubic-bezier(.23,1,.32,1);
+      transition: background .16s cubic-bezier(.23,1,.32,1), color .16s cubic-bezier(.23,1,.32,1), transform .16s cubic-bezier(.23,1,.32,1);
+    }
+
+    .home:hover,
+    .home:focus-visible {
+      background: #000;
+      color: #fff;
+      outline: none;
     }
 
     .home:active { transform: scale(.97); }
