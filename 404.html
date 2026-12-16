@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>404 — Solwoker</title>
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="color-scheme" content="dark" />
+
+  <!-- GitHub Pages serves this page at any missing path, so every local path starts with "/" -->
+  <link rel="icon" href="/images/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/images/favicon-32.png" type="image/png" sizes="32x32" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,400..700&amp;family=Inter:wght@800;900&amp;display=swap" />
+
+  <style>
+    * { box-sizing: border-box; }
+
+    html { background: #000; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100svh;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      color: #fff;
+      font-family: "Google Sans Flex", "Google Sans", Arial, Helvetica, sans-serif;
+      background: #000 url("/images/stars.webp") center / cover no-repeat;
+      overflow-x: hidden;
+    }
+
+    ::selection { background: #fff; color: #000; }
+
+    header { justify-self: start; padding: clamp(1rem, 2vw, 2rem); }
+    header a { display: block; min-width: 44px; min-height: 44px; }
+    header img { display: block; width: auto; height: 2.6rem; }
+
+    main {
+      display: grid;
+      align-content: center;
+      justify-items: center;
+      gap: 1.5rem;
+      padding: 1rem 1rem 6rem;
+      text-align: center;
+    }
+
+    h1 {
+      position: relative;
+      margin: 0;
+      font: 900 clamp(7rem, 34vw, 22rem)/.85 "Inter", Arial, Helvetica, sans-serif;
+      letter-spacing: -.04em;
+      animation: jolt 3.2s steps(1, end) infinite;
+    }
+
+    /* Torn copies of the number, as on the main page */
+    h1::before, h1::after {
+      content: "404";
+      position: absolute;
+      inset: 0;
+      background: #000;
+      opacity: 0;
+    }
+    h1::before { animation: tear-a 3.2s steps(1, end) infinite; }
+    h1::after { color: rgba(255,255,255,.6); animation: tear-b 3.2s steps(1, end) infinite; }
+
+    p {
+      margin: 0;
+      font-size: .85rem;
+      letter-spacing: .24em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.7);
+    }
+
+    .home {
+      display: inline-flex;
+      align-items: center;
+      min-height: 3rem;
+      padding: 0 2rem;
+      background: #fff;
+      color: #000;
+      font-size: .8rem;
+      font-weight: 700;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      text-decoration: none;
+    }
+    .home:hover, .home:focus-visible { animation: jolt-button .35s steps(1, end); }
+    .home:active { transform: scale(.97); }
+    a:focus-visible { outline: 1px solid #fff; outline-offset: 4px; }
+
+    @keyframes jolt {
+      0%, 100% { transform: none; }
+      62% { transform: translateX(-6px) skewX(-6deg); }
+      66% { transform: translateX(5px); }
+      70% { transform: none; }
+    }
+    @keyframes tear-a {
+      0%, 100% { opacity: 0; }
+      62% { opacity: 1; clip-path: inset(18% 0 58% 0); transform: translateX(18px); }
+      66% { opacity: 1; clip-path: inset(64% 0 12% 0); transform: translateX(-14px); }
+      70% { opacity: 0; }
+      88% { opacity: 1; clip-path: inset(40% 0 48% 0); transform: translateX(10px); }
+      91% { opacity: 0; }
+    }
+    @keyframes tear-b {
+      0%, 100% { opacity: 0; }
+      62% { opacity: 1; clip-path: inset(72% 0 6% 0); transform: translateX(-22px); }
+      66% { opacity: 1; clip-path: inset(6% 0 76% 0); transform: translateX(16px); }
+      70% { opacity: 0; }
+    }
+    @keyframes jolt-button {
+      0% { transform: translateX(-5px) skewX(-8deg); }
+      33% { transform: translateX(4px); }
+      66% { transform: translateX(-2px) skewX(4deg); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      h1, h1::before, h1::after, .home:hover, .home:focus-visible { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="/" aria-label="Главная Solwoker" id="logo"><img src="/images/sol.svg" width="581" height="908" alt="" /></a>
+  </header>
+  <main>
+    <h1>404</h1>
+    <p id="message">Сигнал потерян. Такой страницы нет</p>
+    <a class="home" href="/" id="home">На главную</a>
+  </main>
+
+  <script>
+    // Same language choice as on the main page: ?lang=, then the saved one, then the device
+    (() => {
+      let saved = null;
+      try { saved = localStorage.getItem("solwoker-lang"); } catch (error) { /* storage is blocked */ }
+      const lang = new URLSearchParams(location.search).get("lang") || saved || navigator.language || "";
+      if (lang.toLowerCase().startsWith("ru")) return;
+      document.documentElement.lang = "en";
+      document.getElementById("message").textContent = "Signal lost. This page does not exist";
+      document.getElementById("home").textContent = "Back home";
+      document.getElementById("logo").setAttribute("aria-label", "Solwoker home");
+    })();
+  </script>
+</body>
+</html>
