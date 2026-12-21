@@ -396,7 +396,7 @@ h2 {
 .scene-figure-solwoker { scale: .8; transform-origin: 50% 25%; }
 
 /* Avoke stands between the rocks and a nearer ridge, which hides where the photo ends (at the shins) */
-.scene-figure-avoke { scale: .86; transform-origin: 50% 100%; translate: 3% -9.5%; } /* raised so only the cut edge is hidden */
+.scene-figure-avoke { scale: .86; transform-origin: 50% 100%; translate: 0 -3%; } /* raised so only the cut edge is hidden */
 
 /* The nearer ridge: the same rocks, mirrored and lowered, with a soft shadow on the legs behind it */
 .scene-ridge {
