@@ -855,10 +855,12 @@
       .platform-link { flex: 1 1 calc(50% - .45rem); justify-content: center; }
     }
 
-    /* Phones: one release per row, cover on the left and details on the right, so the row fills the width */
+    /* Phones */
     @media (max-width: 600px) {
-      /* the release card of the wider screens, one per row across the full width */
-      .releases { grid-template-columns: 1fr; gap: 2.5rem; }
+      /* the release card of the wider screens, two per row; the buttons go 2×2 to stay 2.75rem+ wide */
+      .releases { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 1rem; }
+      .release .release-title { font-size: clamp(1rem, 5vw, 1.5rem); }
+      .release .platforms { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
     @media (prefers-reduced-motion: reduce) {

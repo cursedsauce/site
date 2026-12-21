@@ -962,6 +962,13 @@ h2 {
   .releases { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 1rem; }
   .release .release-title { font-size: clamp(1rem, 5vw, 1.5rem); }
   .release .platforms { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  /* track card: its blur starts at the very top, under the header; only the cover shrinks to make the card fit */
+  .header { position: relative; z-index: 1; }
+  .track { margin-top: -5.9rem; /* header 4.4rem + main's top padding */ padding-top: 4.4rem; }
+  /* at least the whole screen, also once the browser bar hides: no black strip under the card */
+  .track { min-height: 100lvh; align-content: start; }
+  .track .release-cover { justify-self: center; width: min(100%, max(8.5rem, 100svh - 37.5rem)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
