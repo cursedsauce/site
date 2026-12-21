@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>404 — Solwoker</title>
+  <title>Ошибка 404 — Solwoker</title>
   <meta name="robots" content="noindex" />
   <meta name="theme-color" content="#000000" />
   <meta name="color-scheme" content="dark" />
@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,400..700&amp;family=Inter:wght@800;900&amp;display=swap" />
 
   <style>
-    /* Same tokens and pieces as index.html: header, hero scene, glitch layers, fine print */
+    /* Same tokens and pieces as index.html: header, hero scene, glitch layers, footer */
     :root {
       --bg: #000;
       --fg: #fff;
@@ -31,7 +31,12 @@
 
     * { box-sizing: border-box; }
 
-    html { background: var(--bg); }
+    html {
+      background: var(--bg);
+      scrollbar-width: none; /* hide the page scrollbar (Firefox); scrolling still works */
+    }
+
+    html::-webkit-scrollbar { display: none; } /* Chrome, Edge, Safari */
 
     body {
       margin: 0;
@@ -129,7 +134,133 @@
     .header-center a:hover::after,
     .header-center a:focus-visible::after { transform: translateY(-50%) scaleX(1); }
 
-    /* The hero scene without the figure: nobody is here */
+    /* Language switch, as on the main page: a white block jumps (no slide) under the active code */
+    .header-right { justify-self: end; }
+
+    .lang-switch {
+      position: relative;
+      isolation: isolate;
+      min-height: 2.75rem;
+      appearance: none;
+      border: 0;
+      padding: 0;
+      display: inline-grid;
+      grid-template-columns: repeat(2, 2.6rem);
+      align-items: center;
+      background: transparent;
+      font: 500 .72rem/1 var(--gray-sans);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform .16s cubic-bezier(.23,1,.32,1);
+    }
+
+    .lang-switch::before {
+      content: "";
+      position: absolute;
+      inset: 50% 0 auto;
+      height: 1.9rem;
+      transform: translateY(-50%);
+      background: rgba(255,255,255,.08);
+      z-index: -1;
+    }
+
+    .lang-switch .lang-thumb {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: 50%;
+      height: 1.9rem;
+      background: #fff;
+      transform: translate(0, -50%);
+      transition: transform .12s steps(2, jump-none);
+    }
+
+    .lang-switch .lang-thumb::before,
+    .lang-switch .lang-thumb::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: #fff;
+      opacity: 0;
+    }
+
+    .lang-switch .lang-thumb::after { background: rgba(255,255,255,.55); }
+
+    .lang-switch[data-lang="en"] .lang-thumb { transform: translate(100%, -50%); }
+
+    .lang-switch .lang-code {
+      position: relative;
+      color: #fff;
+      text-align: center;
+      mix-blend-mode: difference;
+      opacity: .45;
+      transition: opacity .15s ease;
+    }
+
+    .lang-switch .lang-code[aria-current] { opacity: 1; }
+
+    .lang-switch:hover .lang-code:not([aria-current]) { opacity: .85; }
+
+    @media (hover: hover) and (pointer: fine) {
+      .lang-switch:hover .lang-code,
+      .lang-switch.glitch-linger .lang-code { animation: lang-jitter .7s steps(1, end) infinite; }
+    }
+
+    .lang-switch:active { transform: scale(.97); }
+
+    .lang-switch:focus-visible { outline: none; }
+
+    .lang-switch:focus-visible::before { box-shadow: 0 0 0 1px rgba(255,255,255,.6); }
+
+    .lang-switch.is-glitching .lang-thumb { animation: lang-glitch .45s steps(1, end); }
+    .lang-switch.is-glitching .lang-thumb::before { animation: lang-tear-a .45s steps(1, end); }
+    .lang-switch.is-glitching .lang-thumb::after { animation: lang-tear-b .45s steps(1, end); }
+    .lang-switch.is-glitching .lang-code { animation: lang-split .45s steps(1, end); }
+
+    @keyframes lang-glitch {
+      0%   { clip-path: inset(0 0 55% 0); translate: -5px 0; }
+      15%  { clip-path: inset(40% 0 0 0); translate: 6px 0; }
+      30%  { clip-path: inset(15% 0 35% 0); translate: -3px 0; opacity: .5; }
+      45%  { clip-path: inset(0); translate: 4px 0; opacity: 1; }
+      60%  { clip-path: inset(62% 0 8% 0); translate: -2px 0; }
+      75%  { clip-path: inset(0 0 20% 0); translate: 2px 0; opacity: .7; }
+      100% { clip-path: inset(0); translate: 0 0; opacity: 1; }
+    }
+
+    @keyframes lang-tear-a {
+      0%   { opacity: 1; clip-path: inset(0 0 60% 0); translate: 12px 0; }
+      20%  { opacity: 1; clip-path: inset(55% 0 10% 0); translate: -10px 0; }
+      40%  { opacity: 0; }
+      55%  { opacity: 1; clip-path: inset(25% 0 50% 0); translate: 16px 0; }
+      70%, 100% { opacity: 0; translate: 0 0; }
+    }
+
+    @keyframes lang-tear-b {
+      0%, 10% { opacity: 0; }
+      12%  { opacity: 1; clip-path: inset(70% 0 0 0); translate: -14px 0; }
+      35%  { opacity: 1; clip-path: inset(0 0 75% 0); translate: 9px 0; }
+      50%  { opacity: 0; }
+      80%  { opacity: 1; clip-path: inset(40% 0 40% 0); translate: -6px 0; }
+      90%, 100% { opacity: 0; translate: 0 0; }
+    }
+
+    @keyframes lang-split {
+      0%   { translate: -2px 0; text-shadow: 3px 0 rgba(255,255,255,.6), -3px 0 rgba(255,255,255,.3); }
+      25%  { translate: 2px 0; text-shadow: -4px 0 rgba(255,255,255,.6); }
+      50%  { translate: -1px 0; text-shadow: 2px 0 rgba(255,255,255,.5); }
+      75%  { translate: 1px 0; text-shadow: none; }
+      100% { translate: 0 0; text-shadow: none; }
+    }
+
+    @keyframes lang-jitter {
+      0%, 70%, 100% { translate: 0 0; text-shadow: none; }
+      72% { translate: -1px 0; text-shadow: 2px 0 rgba(255,255,255,.45); }
+      76% { translate: 1px 0; text-shadow: -2px 0 rgba(255,255,255,.35); }
+      80% { translate: 0 0; text-shadow: none; }
+    }
+
+    /* The hero scene of the main page with a falling figure: the signal is lost */
     .hero {
       position: relative;
       height: 100vh;
@@ -138,6 +269,8 @@
       overflow: hidden;
     }
 
+    .hero-layers { position: absolute; inset: 0; overflow: hidden; }
+
     .layer {
       position: absolute;
       inset: 0;
@@ -145,9 +278,23 @@
       height: 100%;
       object-fit: cover;
       object-position: center center;
+      will-change: transform;
     }
 
     .layer.foreground { object-position: center bottom; }
+
+    /* Falling figure on the left, the "404" block on the right (as in the reference).
+       `translate` and `scale` compose with the GSAP parallax transform. */
+    .layer-figure {
+      /* contain, not cover: on wide screens cover crops the frame's top and bottom, and the scaled-down
+         figure then shows those cut edges (a line under the shoe, a cut starburst) */
+      object-fit: contain;
+      object-position: center bottom;
+      translate: -14% 0;
+      scale: .9;
+      transform-origin: 50% 100%;
+      pointer-events: none;
+    }
 
     .hero-shade {
       position: absolute;
@@ -158,74 +305,83 @@
 
     .hero-content {
       position: absolute;
-      top: 27%;
-      left: 0;
+      top: 18%;
+      left: 50%;
       z-index: 2;
-      width: 100%;
+      width: 50%;
       padding-inline: var(--pad);
       display: grid;
       justify-items: center;
       gap: clamp(1.2rem, 3vw, 2rem);
       text-align: center;
+      will-change: transform;
       text-shadow: 0 4px 24px rgba(0, 0, 0, 0.55);
     }
 
+    /* "Ошибка" over "404": one heading, the word at half size so both lines are about as wide */
     h1 {
-      position: relative;
       margin: 0;
-      font-size: clamp(5rem, 22vw, 16rem);
+      font-size: clamp(4.5rem, 16vw, 14rem); /* larger than the hero h1: the number is the message */
       line-height: .92;
       letter-spacing: .08em;
       font-weight: 900;
       text-transform: uppercase;
+      /* the white glow of the reference, kept black-and-white */
+      text-shadow: 0 0 2.5rem rgba(255, 255, 255, .45), 0 4px 24px rgba(0, 0, 0, .55);
+    }
+
+    .error-word {
+      display: block;
+      margin-bottom: .12em;
+      font-size: .5em;
+      line-height: 1;
+    }
+
+    .error-num {
+      position: relative;
+      display: block;
       transform: translateX(var(--jx, 0)) skewX(var(--sk, 0deg));
     }
 
     /* Glitch layers: band position, shift and visibility come from the glitch script */
-    h1::before,
-    h1::after {
+    .error-num::before,
+    .error-num::after {
       content: attr(data-text);
       position: absolute;
       inset: 0;
       pointer-events: none;
     }
 
-    h1::before,
-    .logo-mark::before {
+    .error-num::before,
+    .logo-mark::before,
+    .social-glitch::before {
       clip-path: inset(var(--a-t, 0) 0 var(--a-b, 100%) 0);
       transform: translateX(var(--a-x, 0));
       opacity: var(--a-o, 0);
     }
 
-    h1::after,
-    .logo-mark::after {
+    .error-num::after,
+    .logo-mark::after,
+    .social-glitch::after {
       clip-path: inset(var(--b-t, 0) 0 var(--b-b, 100%) 0);
       transform: translateX(var(--b-x, 0));
       opacity: var(--b-o, 0);
       mix-blend-mode: difference;
     }
 
-    .message {
-      margin: 0;
-      padding: .5rem .9rem;
-      background: #000; /* solid plate: plain text gets lost in the nebula */
-      color: var(--fg);
-      font: 500 .8rem/1.5 var(--gray-sans);
-      letter-spacing: .1em;
-      text-transform: uppercase;
-      text-wrap: balance;
-    }
-
-    /* Solid white tile, inverting on hover, like the site's other controls in reverse */
+    /* Solid black block (readable on the nebula) that fills white on hover, with the tile name type
+       of the main page (Inter 900 caps), so it holds its own next to the big number */
     .home {
       display: inline-flex;
       align-items: center;
-      min-height: 3rem;
-      padding-inline: 2rem;
-      background: #fff;
-      color: #000;
-      font: 700 .8rem/1 var(--gray-sans);
-      letter-spacing: .1em;
+      min-height: 4rem;
+      padding-inline: 2.5rem;
+      background: #000;
+      color: var(--fg);
+      font-size: clamp(1.05rem, 1.6vw, 1.5rem);
+      line-height: 1;
+      font-weight: 900;
+      letter-spacing: .02em;
       text-transform: uppercase;
       text-shadow: none;
       transition: background .16s cubic-bezier(.23,1,.32,1), color .16s cubic-bezier(.23,1,.32,1), transform .16s cubic-bezier(.23,1,.32,1);
@@ -233,34 +389,213 @@
 
     .home:hover,
     .home:focus-visible {
-      background: #000;
-      color: #fff;
+      background: #fff;
+      color: #000;
       outline: none;
     }
 
     .home:active { transform: scale(.97); }
 
-    .fine-print {
+    /* Footer: logo, nav and social icon tiles in one row, then the fine print */
+    .footer {
+      position: relative;
+      overflow: hidden;
+      padding: clamp(2.5rem, 5vw, 4rem) var(--pad) 1.25rem;
+      background: #000;
+    }
+
+    .footer-top {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .footer-logo {
+      justify-self: start;
+      display: inline-flex;
+      align-items: center;
+      min-width: 2.75rem;
+      min-height: 2.75rem;
+    }
+
+    .footer-logo:focus-visible { outline: none; }
+
+    .footer-logo .logo-mark img { height: 2.6rem; }
+
+    /* Same look as the header nav: mono caps, a white block snaps in on hover */
+    .footer-nav {
+      display: flex;
+      gap: .25rem;
+      color: var(--muted);
+      font: 500 .72rem/1 var(--gray-sans);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .footer-nav a {
+      position: relative;
+      isolation: isolate;
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
+      padding-inline: .75rem;
+    }
+
+    .footer-nav a::after {
+      content: "";
       position: absolute;
-      inset: auto 0 0;
-      z-index: 2;
+      z-index: -1;
+      inset: 50% 0 auto;
+      height: 1.9rem;
+      background: #fff;
+      transform: translateY(-50%) scaleX(0);
+      transform-origin: left center;
+      transition: transform .12s steps(2, jump-none);
+    }
+
+    .footer-nav a:hover,
+    .footer-nav a:focus-visible {
+      color: #000;
+      outline: none;
+    }
+
+    .footer-nav a:hover::after,
+    .footer-nav a:focus-visible::after { transform: translateY(-50%) scaleX(1); }
+
+    /* Social icons reuse the platform button look and hover glitch */
+    .footer-socials {
+      justify-self: end;
+      display: flex;
+      gap: .45rem;
+    }
+
+    .footer-socials .platform-link {
+      justify-content: center;
+      width: 2.75rem;
+      padding: 0;
+    }
+
+    .footer-socials .platform-link svg {
+      width: 1.2rem;
+      height: 1.2rem;
+    }
+
+    .footer-bottom {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       gap: 1rem;
-      padding: 1.25rem var(--pad);
+      margin-top: clamp(1.5rem, 4vw, 3rem);
       color: var(--dim);
       font: 400 .7rem/1 var(--gray-sans);
       letter-spacing: .1em;
       text-transform: uppercase;
     }
 
-    @media (max-width: 560px) {
-      .header { grid-template-columns: auto 1fr; column-gap: .75rem; }
+    @media (max-width: 780px) {
+      .footer-top {
+        grid-template-columns: auto 1fr;
+        row-gap: .5rem;
+      }
+
+      .footer-nav { grid-column: 1 / -1; grid-row: 2; margin-left: -.75rem; }
+    }
+
+    /* Narrowest phones: tighter gaps so the five 2.75rem icons and the logo fit in one row */
+    @media (max-width: 360px) {
+      .footer-top { column-gap: .5rem; }
+      .footer-socials { gap: .25rem; }
+    }
+
+    /* Same look as the social tiles, at button size: dark panel, white fill on hover,
+       torn white bands from the glitch script (inner .social-glitch layer) */
+    .platform-link {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
+      padding: .5rem .65rem;
+      background: rgba(255,255,255,.045);
+      color: var(--fg);
+      font: 400 .76rem/1 var(--gray-sans);
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      transition: background .16s cubic-bezier(.23,1,.32,1), color .16s cubic-bezier(.23,1,.32,1), transform .16s cubic-bezier(.23,1,.32,1);
+    }
+
+    .platform-link:hover,
+    .platform-link:focus-visible {
+      background: #fff;
+      color: #000;
+      outline: none;
+    }
+
+    .platform-link:active { transform: scale(.97); }
+
+    .platform-link svg {
+      display: block;
+      width: 1.5rem;
+      height: 1.5rem;
+      fill: currentColor;
+    }
+
+    .social-glitch {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .social-glitch::before,
+    .social-glitch::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: #fff;
+    }
+
+    /* Header: same compact layout as the main page */
+    @media (max-width: 780px) {
+      .header { grid-template-columns: auto 1fr auto; column-gap: .75rem; }
+      .lang-switch { grid-template-columns: repeat(2, 2.1rem); margin-left: .25rem; }
       .header-center { justify-self: end; gap: 0; font-size: .68rem; }
       .header-center a { padding-inline: .5rem; }
       .logo-mark img { height: 1.75rem; }
-      .hero-content { top: 33%; }
+    }
+
+    /* Portrait screens: the text on top, the whole figure under it, sized to the width */
+    @media (max-aspect-ratio: 1/1) {
+      .hero-content { top: 16%; left: 0; width: 100%; }
+      /* full width here, so the number can grow with the screen (landscape keeps the half-width column size) */
+      h1 { font-size: clamp(4rem, 22vw, 8rem); }
+      .layer-figure {
+        /* Top: right under the text block (16% + heading ≈ 1.55 × its 22vw size + gap + 4rem button).
+           Width: 146vw keeps the hand and the shoe on screen (the figure spans 16–81% of its frame),
+           but never taller than the space left below, so the shoes are not cut on tablets.
+           The figure's centre sits at 48.6% of its frame, so it is centred on the screen. */
+        --fig-top: calc(16svh + min(34vw, 12.4rem) + 6rem);
+        --fig-w: min(146vw, calc((100svh - var(--fig-top)) * 1.78));
+        inset: var(--fig-top) auto auto calc(50% - var(--fig-w) * .486);
+        width: var(--fig-w);
+        height: auto;
+        translate: none;
+        scale: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .lang-switch,
+      .lang-switch .lang-code,
+      .lang-switch .lang-thumb,
+      .lang-switch .lang-thumb::before,
+      .lang-switch .lang-thumb::after { animation: none !important; transition: none !important; }
+      .home,
+      .platform-link,
+      .header-center a::after,
+      .footer-nav a::after { transition: none; }
     }
   </style>
 </head>
@@ -271,41 +606,112 @@
       <a href="/#socials" data-i18n="navSocials">Соцсети</a>
       <a href="/#music" data-i18n="navMusic">Музыка</a>
     </nav>
+    <button class="lang-switch header-right" id="lang-switch" type="button" aria-label="Switch to English"><span class="lang-thumb" aria-hidden="true"></span><span class="lang-code" aria-current="true">RU</span><span class="lang-code">EN</span></button>
   </header>
 
   <main>
     <section class="hero" aria-labelledby="error-title">
-      <img src="/images/stars.webp" class="layer" alt="" decoding="async" fetchpriority="high" />
-      <img src="/images/nebula.webp" class="layer" alt="" decoding="async" />
-      <img src="/images/rocks.webp" class="layer foreground" alt="" decoding="async" />
+      <div class="hero-layers" data-parallax-layers>
+        <img src="/images/404/sky.webp" class="layer" data-parallax-layer="1" alt="" decoding="async" fetchpriority="high" />
+        <img src="/images/404/nebula.webp" class="layer" data-parallax-layer="2" alt="" decoding="async" />
+        <img src="/images/404/rocks.webp" class="layer foreground" data-parallax-layer="5" alt="" decoding="async" />
+        <img src="/images/404/figure.webp" class="layer layer-figure" data-parallax-layer="4" alt="" decoding="async" />
+        <div class="hero-content" data-parallax-layer="3">
+          <h1 id="error-title"><span class="error-word" data-i18n="error">Ошибка</span> <span class="error-num" data-text="404"><span>404</span></span></h1>
+          <a class="home" href="/" data-i18n="home">На главную</a>
+        </div>
+      </div>
       <div class="hero-shade"></div>
-      <div class="hero-content">
-        <h1 id="error-title" data-text="404"><span>404</span></h1>
-        <p class="message" data-i18n="message">Сигнал потерян. Такой страницы нет</p>
-        <a class="home" href="/" data-i18n="home">На главную</a>
-      </div>
-      <div class="fine-print">
-        <span data-i18n="copyright">© 2026 Solwoker. Все права защищены.</span>
-        <span>solwoker.com</span>
-      </div>
     </section>
   </main>
 
+  <footer class="footer">
+    <div class="footer-top">
+      <a class="footer-logo" href="/" aria-label="Главная Solwoker" data-i18n-aria="homeAria" data-glitch-card data-glitch-shift="8"><span class="logo-mark" data-glitch-surface><img src="/images/sol.svg" width="581" height="908" alt="" loading="lazy" /></span></a>
+      <nav class="footer-nav" aria-label="Навигация в подвале" data-i18n-aria="footerNavAria">
+        <a href="/#socials" data-i18n="navSocials">Соцсети</a>
+        <a href="/#music" data-i18n="navMusic">Музыка</a>
+      </nav>
+      <div class="footer-socials" role="group" aria-label="Соцсети" data-i18n-aria="socialsTitle">
+        <a class="platform-link" data-platform="youtube" aria-label="Официальный YouTube-канал Solwoker" data-i18n-aria="youtubeAria" title="Официальный YouTube-канал Solwoker" href="https://www.youtube.com/@solwoker" target="_blank" rel="noopener noreferrer" data-glitch-card data-glitch-shift="6" data-glitch-hover-only><span class="social-glitch" data-glitch-surface aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
+        <a class="platform-link" data-platform="instagram" aria-label="Официальный профиль Solwoker в Instagram" data-i18n-aria="instagramAria" title="Официальный профиль Solwoker в Instagram" href="https://www.instagram.com/solwoker_/" target="_blank" rel="noopener noreferrer" data-glitch-card data-glitch-shift="6" data-glitch-hover-only><span class="social-glitch" data-glitch-surface aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg></a>
+        <a class="platform-link" data-platform="twitch" aria-label="Официальный Twitch-канал Solwoker" data-i18n-aria="twitchAria" title="Официальный Twitch-канал Solwoker" href="https://www.twitch.tv/solwokers" target="_blank" rel="noopener noreferrer" data-glitch-card data-glitch-shift="6" data-glitch-hover-only><span class="social-glitch" data-glitch-surface aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/></svg></a>
+        <a class="platform-link" data-platform="tiktok" aria-label="Официальный профиль Solwoker в TikTok" data-i18n-aria="tiktokAria" title="Официальный профиль Solwoker в TikTok" href="https://www.tiktok.com/@solwoker" target="_blank" rel="noopener noreferrer" data-glitch-card data-glitch-shift="6" data-glitch-hover-only><span class="social-glitch" data-glitch-surface aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></a>
+        <a class="platform-link" data-platform="telegram" aria-label="Официальный Telegram-канал Solwoker" data-i18n-aria="telegramAria" title="Официальный Telegram-канал Solwoker" href="https://t.me/solwoker" target="_blank" rel="noopener noreferrer" data-glitch-card data-glitch-shift="6" data-glitch-hover-only><span class="social-glitch" data-glitch-surface aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg></a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span data-i18n="copyright">© 2026 Solwoker. Все права защищены.</span>
+      <span>solwoker.com</span>
+    </div>
+  </footer>
+
+  <script src="/vendor/gsap.min.js"></script>
+  <script src="/vendor/ScrollTrigger.min.js"></script>
   <script>
-    /* Language: same choice as on the main page (?lang=, then the saved one, then the device) */
+    /* Hero parallax, as on the main page; touch devices keep the scene still */
     (() => {
-      const translations = {
-        en: {
-          title: "404 — Solwoker",
-          homeAria: "Solwoker home",
-          navAria: "Primary navigation",
-          navSocials: "Socials",
-          navMusic: "Music",
-          message: "Signal lost. This page does not exist",
-          home: "Back home",
-          copyright: "© 2026 Solwoker. All rights reserved."
-        }
+      const trigger = document.querySelector("[data-parallax-layers]");
+      if (!trigger || !window.gsap || !window.ScrollTrigger) return;
+      if (window.matchMedia("(hover: none) and (pointer: coarse)").matches) return;
+      gsap.registerPlugin(ScrollTrigger);
+      gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
+        const timeline = gsap.timeline({
+          scrollTrigger: { trigger, start: "top top", end: "bottom top", scrub: true, invalidateOnRefresh: true }
+        });
+        [{ layer: "1", yPercent: 70 }, { layer: "2", yPercent: 55 }, { layer: "3", yPercent: 30 }, { layer: "4", yPercent: 3 }, { layer: "5", yPercent: 3 }].forEach(({ layer, yPercent }) => {
+          timeline.to(trigger.querySelectorAll(`[data-parallax-layer="${layer}"]`), {
+            y: () => trigger.getBoundingClientRect().height * yPercent / 100,
+            force3D: true,
+            ease: "none"
+          }, 0);
+        });
+      });
+    })();
+
+    /* Language: same choice as on the main page (?lang=, then the saved one, then the device);
+       the header switch flips it and saves the choice */
+    (() => {
+      const en = {
+        title: "Error 404 — Solwoker",
+        homeAria: "Solwoker home",
+        navAria: "Primary navigation",
+        navSocials: "Socials",
+        navMusic: "Music",
+        error: "Error",
+        home: "Back home",
+        copyright: "© 2026 Solwoker. All rights reserved.",
+        footerNavAria: "Footer navigation",
+        socialsTitle: "Socials",
+        youtubeAria: "Solwoker official YouTube channel",
+        instagramAria: "Solwoker official Instagram profile",
+        twitchAria: "Solwoker official Twitch channel",
+        tiktokAria: "Solwoker official TikTok profile",
+        telegramAria: "Solwoker official Telegram channel"
       };
+      const root = document.documentElement;
+      const button = document.getElementById("lang-switch");
+      const texts = [...document.querySelectorAll("[data-i18n]")].map((el) => [el, el.textContent]);
+      const labels = [...document.querySelectorAll("[data-i18n-aria]")].map((el) => [el, el.getAttribute("aria-label")]);
+      const ruTitle = document.title;
+
+      function setLanguage(lang, persist) {
+        const isEn = lang === "en";
+        root.lang = lang;
+        document.title = isEn ? en.title : ruTitle;
+        for (const [el, ru] of texts) el.textContent = isEn ? en[el.dataset.i18n] : ru;
+        for (const [el, ru] of labels) el.setAttribute("aria-label", isEn ? en[el.dataset.i18nAria] : ru);
+        button.dataset.lang = lang;
+        button.querySelectorAll(".lang-code").forEach((code) => {
+          if (code.textContent.toLowerCase() === lang) code.setAttribute("aria-current", "true");
+          else code.removeAttribute("aria-current");
+        });
+        button.setAttribute("aria-label", isEn ? "Переключить на русский" : "Switch to English");
+        if (persist) {
+          try { localStorage.setItem("solwoker-lang", lang); } catch (error) { /* storage blocked: the choice lasts for this page only */ }
+        }
+      }
+
       const requested = new URLSearchParams(location.search).get("lang");
       let saved = null;
       try { saved = localStorage.getItem("solwoker-lang"); } catch (error) { /* storage blocked: fall back to the device */ }
@@ -313,21 +719,25 @@
         ? navigator.languages
         : [navigator.language || "en"];
       const deviceLang = deviceLanguages.some((lang) => /^ru(?:-|$)/i.test(lang)) ? "ru" : "en";
-      const lang = requested === "en" || requested === "ru"
+      setLanguage(requested === "en" || requested === "ru"
         ? requested
-        : (saved === "en" || saved === "ru" ? saved : deviceLang);
-      const t = translations[lang];
-      if (!t) return;
-      document.documentElement.lang = lang;
-      document.title = t.title;
-      document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t[el.dataset.i18n]; });
-      document.querySelectorAll("[data-i18n-aria]").forEach((el) => { el.setAttribute("aria-label", t[el.dataset.i18nAria]); });
+        : (saved === "en" || saved === "ru" ? saved : deviceLang), false);
+
+      button.addEventListener("click", () => {
+        setLanguage(root.lang === "ru" ? "en" : "ru", true);
+        document.dispatchEvent(new CustomEvent("langchange"));
+        button.classList.remove("is-glitching");
+        void button.offsetWidth;
+        button.classList.add("is-glitching");
+      });
+      button.addEventListener("animationend", () => button.classList.remove("is-glitching"));
     })();
 
     /* Glitch: the same torn bands and noise as the main page title */
     (() => {
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       const NOISE = "█▓▒░#/\\<>*+=01";
+      const GLITCH_LINGER = 300; // ms a hover glitch keeps running after the pointer leaves
       const rand = (min, max) => min + Math.random() * (max - min);
       const pick = (chars) => chars[Math.floor(Math.random() * chars.length)];
 
@@ -367,24 +777,111 @@
         }, 45);
       }
 
-      const title = document.querySelector("h1[data-text]");
+      // Text resolves from noise, left to right, as on the main page after a language switch.
+      // The noise shuffles each word's own letters, so word widths (and line wraps) stay the same.
+      const shuffleWords = (text) => text.split(/(\s+)/).map((part) => {
+        if (!part.trim()) return part;
+        const chars = [...part];
+        for (let i = chars.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [chars[i], chars[j]] = [chars[j], chars[i]];
+        }
+        return chars.join("");
+      }).join("");
+      function decode(node) {
+        if (node.dataset.decoding) return;
+        const target = node.textContent;
+        const words = target.split(/(\s+)/);
+        const steps = 12;
+        let step = 0;
+        node.dataset.decoding = "1";
+        let written = target;
+        const id = setInterval(() => {
+          // Something else (another language switch) changed the text: stop and leave it as is.
+          if (node.textContent !== written) {
+            clearInterval(id);
+            delete node.dataset.decoding;
+            return;
+          }
+          step++;
+          const solved = Math.floor((words.length * step) / steps);
+          node.textContent = written = step >= steps
+            ? target
+            : words.slice(0, solved).join("") + shuffleWords(words.slice(solved).join(""));
+          if (step >= steps) {
+            clearInterval(id);
+            delete node.dataset.decoding;
+          }
+        }, 38);
+      }
+      document.addEventListener("langchange", () => {
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const box = el.getBoundingClientRect();
+          if (box.bottom > 0 && box.top < window.innerHeight && el.children.length === 0) decode(el);
+        });
+      });
+
+      // Title: a burst on load, then random ones, only while the scene is on screen
+      const title = document.querySelector(".error-num");
       const word = title.querySelector("span");
+      let heroVisible = true;
+      new IntersectionObserver(([entry]) => { heroVisible = entry.isIntersecting; }).observe(title.closest(".hero"));
       const schedule = () => setTimeout(() => {
-        if (document.hidden) return schedule();
+        if (document.hidden || !heroVisible) return schedule();
         burst(title, word, Math.round(rand(4, 12)), 22, schedule);
       }, rand(1400, 4600));
       burst(title, word, 9, 26, schedule);
 
-      const logo = document.querySelector("[data-glitch-hover]");
-      const logoMark = logo.querySelector("[data-glitch-surface]");
-      let busy = false;
-      const logoBurst = () => {
-        if (busy) return;
-        busy = true;
-        burst(logoMark, null, 7, 6, () => { busy = false; });
-      };
-      logo.addEventListener("pointerenter", logoBurst);
-      logo.addEventListener("focus", logoBurst);
+      // Cards: a burst on first view (as on the main page), then torn bands on hover/focus, lingering after leaving
+      const reveal = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          reveal.unobserve(entry.target);
+          burst(entry.target.querySelector("[data-glitch-surface]") || entry.target, null, 5, 5);
+        }
+      }, { threshold: 0.5 });
+      document.querySelectorAll("[data-glitch-hover], [data-glitch-card]").forEach((el) => {
+        const surface = el.querySelector("[data-glitch-surface]") || el;
+        const shift = Number(el.dataset.glitchShift) || 16;
+        let timer = 0;
+        let lingerTimer = 0;
+        const start = () => {
+          clearTimeout(lingerTimer);
+          if (timer) return;
+          timer = setInterval(() => {
+            tearBand(surface, "a", shift);
+            tearBand(surface, "b", shift);
+          }, 70);
+        };
+        const stopNow = () => {
+          clearInterval(timer);
+          timer = 0;
+          resetBands(surface);
+        };
+        const stop = () => {
+          clearTimeout(lingerTimer);
+          lingerTimer = setTimeout(stopNow, GLITCH_LINGER);
+        };
+        el.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") start(); });
+        el.addEventListener("pointerleave", stop);
+        el.addEventListener("focusin", start);
+        el.addEventListener("focusout", (e) => { if (!el.contains(e.relatedTarget)) stop(); });
+        if (el.hasAttribute("data-glitch-card") && !el.hasAttribute("data-glitch-hover-only")) reveal.observe(el);
+      });
+
+      // CSS-only hover jitter on the language codes lingers via a class after leaving
+      const langSwitch = document.getElementById("lang-switch");
+      let langLinger = 0;
+      langSwitch.addEventListener("pointerenter", () => {
+        clearTimeout(langLinger);
+        langSwitch.classList.remove("glitch-linger");
+      });
+      langSwitch.addEventListener("pointerleave", (e) => {
+        if (e.pointerType !== "mouse") return;
+        langSwitch.classList.add("glitch-linger");
+        clearTimeout(langLinger);
+        langLinger = setTimeout(() => langSwitch.classList.remove("glitch-linger"), GLITCH_LINGER);
+      });
     })();
   </script>
 </body>

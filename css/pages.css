@@ -1,0 +1,978 @@
+/* Shared styles for the track and artist pages. Mirrors the tokens and pieces of index.html. */
+:root {
+  --bg: #000;
+  --fg: #fff;
+  --muted: rgba(255,255,255,.58);
+  --dim: rgba(255,255,255,.55);
+  --pad: clamp(1rem, 2vw, 2rem);
+  --sans: "Inter", Arial, Helvetica, sans-serif;
+  --gray-sans: "Google Sans Flex", "Google Sans", Arial, Helvetica, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html {
+  background: var(--bg);
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar { display: none; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--sans);
+  cursor: default;
+  overflow-x: hidden;
+}
+
+::selection { background: #fff; color: #000; }
+
+a { color: inherit; text-decoration: none; }
+
+/* Header: logo, nav */
+.header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: 4.4rem;
+  padding-inline: var(--pad);
+  font: 500 .72rem/1 var(--gray-sans);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.logo {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+}
+
+.logo:focus-visible { outline: none; }
+
+.logo-mark {
+  position: relative;
+  display: block;
+  transform: translateX(var(--jx, 0)) skewX(var(--sk, 0deg));
+}
+
+.logo-mark img {
+  display: block;
+  width: auto;
+  height: 2rem;
+}
+
+.logo-mark::before,
+.logo-mark::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/images/sol.svg") center / contain no-repeat;
+  pointer-events: none;
+}
+
+.header-center {
+  display: flex;
+  gap: .25rem;
+  color: var(--muted);
+}
+
+/* Nav items and inline links: a white block snaps in behind the label */
+.header-center a,
+.snap-link {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-inline: .75rem;
+}
+
+.header-center a::after,
+.snap-link::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 50% 0 auto;
+  height: 1.9rem;
+  background: #fff;
+  transform: translateY(-50%) scaleX(0);
+  transform-origin: left center;
+  transition: transform .12s steps(2, jump-none);
+}
+
+.header-center a:hover,
+.header-center a:focus-visible,
+.snap-link:hover,
+.snap-link:focus-visible {
+  color: #000;
+  outline: none;
+}
+
+.header-center a:hover::after,
+.header-center a:focus-visible::after,
+.snap-link:hover::after,
+.snap-link:focus-visible::after { transform: translateY(-50%) scaleX(1); }
+
+/* Language switch, as on the main page: a white block jumps (no slide) under the active code */
+.header-right { justify-self: end; }
+
+.lang-switch {
+  position: relative;
+  isolation: isolate;
+  min-height: 2.75rem;
+  appearance: none;
+  border: 0;
+  padding: 0;
+  display: inline-grid;
+  grid-template-columns: repeat(2, 2.6rem);
+  align-items: center;
+  background: transparent;
+  font: 500 .72rem/1 var(--gray-sans);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform .16s cubic-bezier(.23,1,.32,1);
+}
+
+.lang-switch::before {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 1.9rem;
+  transform: translateY(-50%);
+  background: rgba(255,255,255,.08);
+  z-index: -1;
+}
+
+.lang-switch .lang-thumb {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 50%;
+  height: 1.9rem;
+  background: #fff;
+  transform: translate(0, -50%);
+  transition: transform .12s steps(2, jump-none);
+}
+
+.lang-switch .lang-thumb::before,
+.lang-switch .lang-thumb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+}
+
+.lang-switch .lang-thumb::after { background: rgba(255,255,255,.55); }
+
+.lang-switch[data-lang="en"] .lang-thumb { transform: translate(100%, -50%); }
+
+.lang-switch .lang-code {
+  position: relative;
+  color: #fff;
+  text-align: center;
+  mix-blend-mode: difference;
+  opacity: .45;
+  transition: opacity .15s ease;
+}
+
+.lang-switch .lang-code[aria-current] { opacity: 1; }
+
+.lang-switch:hover .lang-code:not([aria-current]) { opacity: .85; }
+
+@media (hover: hover) and (pointer: fine) {
+  .lang-switch:hover .lang-code,
+  .lang-switch.glitch-linger .lang-code { animation: lang-jitter .7s steps(1, end) infinite; }
+}
+
+.lang-switch:active { transform: scale(.97); }
+
+.lang-switch:focus-visible { outline: none; }
+
+.lang-switch:focus-visible::before { box-shadow: 0 0 0 1px rgba(255,255,255,.6); }
+
+.lang-switch.is-glitching .lang-thumb { animation: lang-glitch .45s steps(1, end); }
+.lang-switch.is-glitching .lang-thumb::before { animation: lang-tear-a .45s steps(1, end); }
+.lang-switch.is-glitching .lang-thumb::after { animation: lang-tear-b .45s steps(1, end); }
+.lang-switch.is-glitching .lang-code { animation: lang-split .45s steps(1, end); }
+
+@keyframes lang-glitch {
+  0%   { clip-path: inset(0 0 55% 0); translate: -5px 0; }
+  15%  { clip-path: inset(40% 0 0 0); translate: 6px 0; }
+  30%  { clip-path: inset(15% 0 35% 0); translate: -3px 0; opacity: .5; }
+  45%  { clip-path: inset(0); translate: 4px 0; opacity: 1; }
+  60%  { clip-path: inset(62% 0 8% 0); translate: -2px 0; }
+  75%  { clip-path: inset(0 0 20% 0); translate: 2px 0; opacity: .7; }
+  100% { clip-path: inset(0); translate: 0 0; opacity: 1; }
+}
+
+@keyframes lang-tear-a {
+  0%   { opacity: 1; clip-path: inset(0 0 60% 0); translate: 12px 0; }
+  20%  { opacity: 1; clip-path: inset(55% 0 10% 0); translate: -10px 0; }
+  40%  { opacity: 0; }
+  55%  { opacity: 1; clip-path: inset(25% 0 50% 0); translate: 16px 0; }
+  70%, 100% { opacity: 0; translate: 0 0; }
+}
+
+@keyframes lang-tear-b {
+  0%, 10% { opacity: 0; }
+  12%  { opacity: 1; clip-path: inset(70% 0 0 0); translate: -14px 0; }
+  35%  { opacity: 1; clip-path: inset(0 0 75% 0); translate: 9px 0; }
+  50%  { opacity: 0; }
+  80%  { opacity: 1; clip-path: inset(40% 0 40% 0); translate: -6px 0; }
+  90%, 100% { opacity: 0; translate: 0 0; }
+}
+
+@keyframes lang-split {
+  0%   { translate: -2px 0; text-shadow: 3px 0 rgba(255,255,255,.6), -3px 0 rgba(255,255,255,.3); }
+  25%  { translate: 2px 0; text-shadow: -4px 0 rgba(255,255,255,.6); }
+  50%  { translate: -1px 0; text-shadow: 2px 0 rgba(255,255,255,.5); }
+  75%  { translate: 1px 0; text-shadow: none; }
+  100% { translate: 0 0; text-shadow: none; }
+}
+
+@keyframes lang-jitter {
+  0%, 70%, 100% { translate: 0 0; text-shadow: none; }
+  72% { translate: -1px 0; text-shadow: 2px 0 rgba(255,255,255,.45); }
+  76% { translate: 1px 0; text-shadow: -2px 0 rgba(255,255,255,.35); }
+  80% { translate: 0 0; text-shadow: none; }
+}
+
+/* Page body */
+main {
+  flex: 1;
+  width: min(100%, 78rem);
+  margin: 0 auto;
+  padding: clamp(1.5rem, 4vw, 3.5rem) var(--pad) clamp(3.5rem, 7vw, 6.5rem);
+}
+
+/* "Back" on the left and "Home" on the right, one row above the page */
+.nav-row { display: flex; justify-content: space-between; gap: .5rem; }
+
+/* "Back" and "Home": a button on the dark panel, like the platform buttons; the white block snaps in over its full height */
+.back svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: currentColor;
+}
+
+.back,
+.home {
+  gap: .6rem;
+  min-height: 3rem;
+  padding-inline: 1rem 1.25rem;
+  background: rgba(255,255,255,.045);
+  color: var(--fg);
+  font: 500 .85rem/1 var(--gray-sans);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.home { padding-inline: 1.25rem; } /* text only */
+
+.back::after,
+.home::after {
+  inset: 0;
+  height: auto;
+  transform: scaleX(0);
+}
+
+.back:hover::after,
+.back:focus-visible::after,
+.home:hover::after,
+.home:focus-visible::after { transform: scaleX(1); }
+
+.back:active,
+.home:active { transform: scale(.97); }
+
+.kicker {
+  margin: 0 0 .8rem;
+  color: var(--muted);
+  font: 500 .72rem/1 var(--gray-sans);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.nav-row + .glitch-title { margin-top: 1.5rem; }
+
+/* Big titles glitch like the section titles on the main page */
+.glitch-title {
+  position: relative;
+  margin: 0;
+  font-size: clamp(2.6rem, 8vw, 6.5rem);
+  line-height: .9;
+  letter-spacing: .035em;
+  font-weight: 900;
+  text-transform: uppercase;
+  overflow-wrap: break-word;
+  transform: translateX(var(--jx, 0)) skewX(var(--sk, 0deg));
+}
+
+/* Next to the cover the column is narrower: keep one-word titles on one line */
+.track .glitch-title { font-size: clamp(2.4rem, 5vw, 5rem); }
+
+.glitch-title::before,
+.glitch-title::after,
+h2::before,
+h2::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.glitch-title::before,
+h2::before,
+.logo-mark::before,
+.release-cover::before,
+.social-glitch::before {
+  clip-path: inset(var(--a-t, 0) 0 var(--a-b, 100%) 0);
+  transform: translateX(var(--a-x, 0));
+  opacity: var(--a-o, 0);
+}
+
+.glitch-title::after,
+h2::after,
+.logo-mark::after,
+.release-cover::after,
+.social-glitch::after {
+  clip-path: inset(var(--b-t, 0) 0 var(--b-b, 100%) 0);
+  transform: translateX(var(--b-x, 0));
+  opacity: var(--b-o, 0);
+  mix-blend-mode: difference;
+}
+
+h2 {
+  position: relative;
+  margin: 0 0 clamp(1.8rem, 4vw, 3.6rem); /* as .section-head on the main page */
+  font-size: clamp(2.2rem, 6vw, 5.8rem);
+  line-height: .9;
+  letter-spacing: .035em;
+  font-weight: 900;
+  text-transform: uppercase;
+  transform: translateX(var(--jx, 0)) skewX(var(--sk, 0deg));
+}
+
+.block { margin-top: clamp(3.5rem, 7vw, 6.5rem); }
+
+/* Artist name: the hero title type of the main page, left-aligned */
+/* Artist profile card: the main page's hero scene (stars, nebula, the name behind the character, rocks)
+   on top, then the round avatar, overlapping the scene, and the about text on the dark panel */
+.nav-row + .profile { margin-top: 1.5rem; }
+
+.profile { background: rgba(255,255,255,.045); }
+
+.profile-scene {
+  position: relative;
+  aspect-ratio: 16 / 9; /* the scene's own frame, so it shows exactly as composed */
+  max-height: 80svh;
+  overflow: hidden;
+  background: #000;
+}
+
+.scene-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+}
+
+.scene-foreground,
+.scene-figure { object-position: center bottom; }
+
+/* Solwoker falls in front of the rocks (the 404 figure); scaled around a high point so his shoes land on the rocks,
+   above the dark fade at the bottom of the scene */
+.scene-figure-solwoker { scale: .8; transform-origin: 50% 25%; }
+
+/* Avoke stands between the rocks and a nearer ridge, which hides where the photo ends (at the shins) */
+.scene-figure-avoke { scale: .86; transform-origin: 50% 100%; translate: 3% -9.5%; } /* raised so only the cut edge is hidden */
+
+/* The nearer ridge: the same rocks, mirrored and lowered, with a soft shadow on the legs behind it */
+.scene-ridge {
+  scale: -1 1;
+  translate: 0 12%;
+  filter: drop-shadow(0 -4px 10px rgba(0, 0, 0, .7));
+}
+
+/* Mrazb (a portrait photo set into a 16:9 frame) sits in front of the rocks, closer, with contact shadows baked in */
+.scene-figure-mrazb { scale: .9; transform-origin: 50% 75%; } /* the back wheel lands on the rocks' top edge */
+
+/* Like the hero title on the main page: behind the character, in front of the sky */
+.profile-title {
+  position: absolute;
+  top: 27%;
+  left: 0;
+  width: 100%;
+  padding-inline: var(--pad);
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.55);
+}
+
+/* The bottom of the scene fades into the panel colour (.045 white on black) */
+.profile .scene-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.3) 0%, transparent 25%, transparent 75%, rgb(11, 11, 11) 100%);
+}
+
+/* with a nearer ridge the fade starts lower, so the legs stay clear down to it */
+.profile .scene-ridge + .scene-shade {
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.3) 0%, transparent 25%, transparent 85%, rgb(11, 11, 11) 100%);
+}
+
+.profile-body {
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  padding: 0 clamp(1.25rem, 3vw, 2.5rem) clamp(1.25rem, 3vw, 2.5rem);
+}
+
+/* half of the avatar sits on the scene */
+.profile-body .avatar {
+  position: relative;
+  z-index: 2;
+  margin-top: calc(clamp(5.5rem, 12vw, 10rem) / -2);
+}
+
+.profile-info {
+  min-width: 0;
+  padding-top: 1.25rem;
+}
+
+.profile-body .about { margin-top: .6rem; }
+
+/* The only round shape on the site: avatars (a circle reads as "a person") */
+.avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: clamp(5.5rem, 12vw, 10rem);
+  height: auto; /* for <img>: the height attribute must not stretch the circle */
+  aspect-ratio: 1;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #000; /* black disc on the panel */
+  color: var(--fg);
+  font: 900 clamp(2.4rem, 5.4vw, 4.5rem)/1 var(--sans);
+  text-transform: uppercase;
+}
+
+.scene-name {
+  display: flex;
+  justify-content: center;
+  margin: 0;
+  font-size: clamp(3.2rem, 11vw, 10rem); /* the hero h1 of the main page */
+  line-height: .92;
+  letter-spacing: .08em;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+/* The page heading: the name with the verified badge, next to the avatar */
+.artist-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .3em;
+  margin: 0;
+  font-size: clamp(1.5rem, 3vw, 2.6rem);
+  line-height: 1;
+  letter-spacing: .035em;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.scene-name .glitch-title {
+  display: inline-block;
+  white-space: nowrap;
+  font-size: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+}
+
+.verified {
+  flex: none;
+  width: .7em;
+  height: .7em;
+  fill: currentColor;
+}
+
+/* Covers: colored art with torn copies on hover */
+.release-cover {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: #0a0a0a;
+}
+
+.release-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.release-cover::before,
+.release-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--cover) center / cover;
+  pointer-events: none;
+}
+
+.release-cover:focus-visible { outline: none; box-shadow: 0 0 0 1px rgba(255,255,255,.6); }
+
+/* Track page: cover on the left, details on the right */
+.track {
+  display: grid;
+  grid-template-columns: minmax(0, 30rem) minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 4rem);
+  align-items: stretch;
+  margin-top: 1.5rem;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(1rem, 3vw, 2.5rem);
+}
+
+/* The cover again, blurred and darkened, behind the whole card; oversized so the soft edges stay outside */
+.track::before {
+  content: "";
+  position: absolute;
+  inset: -5rem;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--cover) center / cover;
+  filter: blur(40px) brightness(.4);
+}
+
+/* Artists: the grey caps of the release cards, larger so they stand apart from the date */
+.artists {
+  margin: 1rem 0 0;
+  color: var(--muted);
+  font: 400 1.1rem/1.2 var(--gray-sans);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.artists span { color: var(--dim); }
+
+/* The padding enlarges the tap area without moving the text */
+.artists a { padding-block: .75rem; }
+
+.artists a:hover,
+.artists a:focus-visible {
+  color: var(--fg);
+  outline: none;
+}
+
+.year {
+  text-transform: uppercase;
+  margin: .5rem 0 0;
+  color: var(--muted);
+  font: 400 .75rem/1.5 var(--gray-sans);
+  letter-spacing: .1em;
+}
+
+/* Details column is as tall as the cover: "Back" at its top, the tiles at its bottom */
+.track > div {
+  display: flex;
+  flex-direction: column;
+}
+
+.listen {
+  margin-top: auto;
+  padding-top: clamp(1.8rem, 4vw, 3rem);
+}
+
+.track .tile { min-height: 6.5rem; }
+.track .tile-name { margin-top: .75rem; } /* a two-line name never touches the icon */
+
+/* The cover keeps its square; with a long title the details column may run a bit taller */
+.track .release-cover { align-self: start; }
+
+/* Lyrics: one column per part (singer, chorus, verse), so every column starts with its name on the same line */
+.lyrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 29rem), 1fr));
+  align-items: start;
+  column-gap: clamp(2rem, 6vw, 6rem);
+  font: 400 1rem/1.75 var(--gray-sans);
+  text-wrap: pretty; /* no lonely last word when a long line wraps */
+}
+
+/* exactly three parts stand in a row where they fit, otherwise one under another */
+.lyrics:has(> div:nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+@media (max-width: 1040px) {
+  .lyrics:has(> div:nth-child(3):last-child) { grid-template-columns: minmax(0, 1fr); }
+}
+
+.lyrics p { margin: 0 0 1.75rem; }
+
+/* "Chorus", "Verse 1": the small grey caps of the service text */
+.lyrics-part {
+  color: var(--muted);
+  font-size: .75rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.lyrics-soon {
+  margin: 0;
+  color: var(--muted);
+  font: 400 1rem/1.75 var(--gray-sans);
+}
+
+/* Platform and social tiles, as the socials on the main page: dark panel, icon, big name,
+   white fill on hover, torn white bands from the glitch script */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .5rem;
+}
+
+.tile {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 8rem;
+  padding: 1.25rem;
+  display: grid;
+  grid-template-rows: 1fr auto auto;
+  background: rgba(255,255,255,.045);
+  color: var(--fg);
+  transition: background .16s cubic-bezier(.23,1,.32,1), color .16s cubic-bezier(.23,1,.32,1), transform .16s cubic-bezier(.23,1,.32,1);
+}
+
+.tile:hover,
+.tile:focus-visible {
+  background: #fff;
+  color: #000;
+  outline: none;
+}
+
+.tile:active { transform: scale(.97); }
+
+.tile-icon {
+  width: 2rem;
+  height: 2rem;
+  fill: currentColor;
+}
+
+.tile-name {
+  font-size: clamp(1.05rem, 1.6vw, 1.5rem);
+  line-height: 1;
+  font-weight: 900;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+}
+
+.tile-handle {
+  margin-top: .45rem;
+  color: var(--muted);
+  font: 400 .8rem/1.4 var(--gray-sans);
+  letter-spacing: .05em;
+}
+
+.tile:hover .tile-handle,
+.tile:focus-visible .tile-handle { color: rgba(0,0,0,.6); }
+
+.social-glitch {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.social-glitch::before,
+.social-glitch::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #fff;
+}
+
+/* Artist page */
+.about {
+  max-width: 42rem;
+  margin: 1rem 0 0;
+  color: var(--muted);
+  font: 400 1rem/1.6 var(--gray-sans);
+}
+
+/* Solwoker's socials under the about text: the footer's icon buttons */
+.profile-socials { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: 1.25rem; }
+
+/* Release cards, like the music section of the main page */
+.releases {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 17rem));
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+/* Release card, exactly as on the main page: cover, title, artists and year, platform icons */
+.release {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.release-title {
+  margin: 1rem 0 0;
+  font-size: clamp(1.5rem, 2.4vw, 2.1rem);
+  line-height: 1;
+  letter-spacing: .025em;
+  text-transform: uppercase;
+  font-weight: 900;
+  /* one line, so the cards of a row stay level */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.release-artists {
+  margin: .6rem 0 0;
+  color: var(--muted);
+  font: 400 .75rem/1.5 var(--gray-sans);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.release-artists span { color: var(--dim); }
+
+/* The padding enlarges the tap area without moving the text */
+.release-artists a { padding-block: .75rem; }
+
+.release-artists a:hover,
+.release-artists a:focus-visible {
+  color: var(--fg);
+  outline: none;
+}
+
+/* Year: the same small line as the artists, on its own row (under the cover on phones) */
+.release-year {
+  margin: .35rem 0 1rem;
+  color: var(--dim);
+  font: 400 .75rem/1.5 var(--gray-sans);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.release .platforms {
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .45rem;
+}
+
+.release .platform-link {
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0;
+}
+
+/* Footer: logo, nav and social icon tiles in one row, a huge cropped wordmark, the fine print */
+.footer {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(2.5rem, 5vw, 4rem) var(--pad) 1.25rem;
+  background: #000;
+}
+
+.footer-top {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 1rem;
+}
+
+.footer-logo {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+}
+
+.footer-logo:focus-visible { outline: none; }
+
+.footer-logo .logo-mark img { height: 2.6rem; }
+
+/* Same look as the header nav: mono caps, a white block snaps in on hover */
+.footer-nav {
+  display: flex;
+  gap: .25rem;
+  color: var(--muted);
+  font: 500 .72rem/1 var(--gray-sans);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.footer-nav a {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-inline: .75rem;
+}
+
+.footer-nav a::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 50% 0 auto;
+  height: 1.9rem;
+  background: #fff;
+  transform: translateY(-50%) scaleX(0);
+  transform-origin: left center;
+  transition: transform .12s steps(2, jump-none);
+}
+
+.footer-nav a:hover,
+.footer-nav a:focus-visible {
+  color: #000;
+  outline: none;
+}
+
+.footer-nav a:hover::after,
+.footer-nav a:focus-visible::after { transform: translateY(-50%) scaleX(1); }
+
+/* Social icons reuse the platform button look and hover glitch */
+.footer-socials {
+  justify-self: end;
+  display: flex;
+  gap: .45rem;
+}
+
+.footer-socials .platform-link,
+.profile-socials .platform-link {
+  justify-content: center;
+  width: 2.75rem;
+  padding: 0;
+}
+
+.footer-socials .platform-link svg,
+.profile-socials .platform-link svg {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+.footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: clamp(1.5rem, 4vw, 3rem);
+  color: var(--dim);
+  font: 400 .7rem/1 var(--gray-sans);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 780px) {
+  .footer-top {
+    grid-template-columns: auto 1fr;
+    row-gap: .5rem;
+  }
+
+  .footer-nav { grid-column: 1 / -1; grid-row: 2; margin-left: -.75rem; }
+}
+
+/* Narrowest phones: tighter gaps so the five 2.75rem icons and the logo fit in one row */
+@media (max-width: 360px) {
+  .footer-top { column-gap: .5rem; }
+  .footer-socials { gap: .25rem; }
+}
+
+/* Same look as the social tiles, at button size: dark panel, white fill on hover,
+   torn white bands from the glitch script (inner .social-glitch layer) */
+.platform-link {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: .5rem .65rem;
+  background: rgba(255,255,255,.045);
+  color: var(--fg);
+  font: 400 .76rem/1 var(--gray-sans);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  transition: background .16s cubic-bezier(.23,1,.32,1), color .16s cubic-bezier(.23,1,.32,1), transform .16s cubic-bezier(.23,1,.32,1);
+}
+
+.platform-link:hover,
+.platform-link:focus-visible {
+  background: #fff;
+  color: #000;
+  outline: none;
+}
+
+.platform-link:active { transform: scale(.97); }
+
+.platform-link svg {
+  display: block;
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: currentColor;
+}
+
+@media (max-width: 780px) {
+  .scene-name { font-size: min(clamp(2.8rem, 13vw, 5.4rem), 11vw); } /* the main page's hero size, kept inside the screen */
+  .profile-title { top: 9%; } /* above the character: on a narrow scene it would cover the whole name */
+  .track { grid-template-columns: 1fr; }
+  /* Header: same compact layout as the main page */
+  .header { grid-template-columns: auto 1fr auto; column-gap: .75rem; }
+  .lang-switch { grid-template-columns: repeat(2, 2.1rem); margin-left: .25rem; }
+  .header-center { justify-self: end; gap: 0; font-size: .68rem; }
+  .header-center a { padding-inline: .5rem; }
+  .logo-mark img { height: 1.75rem; }
+}
+
+/* Phones: one release per row, cover on the left and details on the right, as on the main page */
+@media (max-width: 600px) {
+  /* the track and artist cards run edge to edge, no black side margins */
+  .track,
+  .profile { margin-inline: calc(-1 * var(--pad)); }
+
+  /* taller than 16:9 on phones, so the character keeps its size; the avatar goes above the text */
+  .profile-scene { aspect-ratio: auto; height: clamp(16rem, 78vw, 22rem); }
+  /* the narrow scene is short: a smaller Avoke keeps his hood clear of the name above him */
+  .scene-figure-avoke { scale: .66; }
+  .profile-body { flex-direction: column; gap: .75rem; }
+  .profile-info { padding-top: 0; }
+
+  /* the release card of the wider screens, two per row; the buttons go 2×2 to stay 2.75rem+ wide */
+  .releases { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 1rem; }
+  .release .release-title { font-size: clamp(1rem, 5vw, 1.5rem); }
+  .release .platforms { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile,
+  .platform-link,
+  .footer-nav a::after,
+  .header-center a::after,
+  .snap-link::after { transition: none; }
+  .lang-switch,
+  .lang-switch .lang-code,
+  .lang-switch .lang-thumb,
+  .lang-switch .lang-thumb::before,
+  .lang-switch .lang-thumb::after { animation: none !important; transition: none !important; }
+}
