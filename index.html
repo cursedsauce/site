@@ -754,14 +754,27 @@
 
     .release-artists span { color: var(--dim); }
 
-    /* Artist names open the artist pages; the padding enlarges the tap area without moving the text */
-    .release-artists a { padding-block: .75rem; }
+    /* Artist names are buttons: a small dark panel that fills white, no underline; ::after enlarges the tap area */
+    .release-artists a {
+      position: relative;
+      display: inline-block;
+      margin-bottom: .25rem;
+      padding: .15rem .4rem;
+      background: rgba(255,255,255,.08);
+      color: var(--fg);
+      transition: background .16s cubic-bezier(.23,1,.32,1), color .16s cubic-bezier(.23,1,.32,1), transform .16s cubic-bezier(.23,1,.32,1);
+    }
+
+    .release-artists a::after { content: ""; position: absolute; inset: -.6rem 0; }
 
     .release-artists a:hover,
     .release-artists a:focus-visible {
-      color: var(--fg);
+      background: #fff;
+      color: #000;
       outline: none;
     }
+
+    .release-artists a:active { transform: scale(.97); }
 
     .release-cover:focus-visible { outline: none; box-shadow: 0 0 0 1px rgba(255,255,255,.6); }
 
@@ -876,6 +889,7 @@
       .release-title,
       .soon-mark,
       .platform-link,
+      .release-artists a,
       .lang-switch .lang-code,
       .lang-switch .lang-thumb,
       .lang-switch .lang-thumb::before,
