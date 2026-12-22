@@ -2,6 +2,9 @@
 
 /* Language: ?lang=, then the saved choice, then the device. Russian is in the markup;
    the header switch flips it and saves the choice, as on the main page. */
+/* Search robots index what they see: they get the Russian markup, and the glitch never scrambles their text */
+const CRAWLER = /Googlebot|Google-InspectionTool|bingbot|YandexBot|bot\/|crawler|spider/i.test(navigator.userAgent);
+
 (() => {
   const en = {
     homeAria: "Solwoker home",
@@ -61,7 +64,7 @@
   const deviceLanguages = Array.isArray(navigator.languages) && navigator.languages.length
     ? navigator.languages
     : [navigator.language || "en"];
-  const deviceLang = deviceLanguages.some((lang) => /^ru(?:-|$)/i.test(lang)) ? "ru" : "en";
+  const deviceLang = CRAWLER || deviceLanguages.some((lang) => /^ru(?:-|$)/i.test(lang)) ? "ru" : "en";
   setLanguage(requested === "en" || requested === "ru"
     ? requested
     : (saved === "en" || saved === "ru" ? saved : deviceLang), false);
@@ -91,7 +94,7 @@ document.querySelectorAll("a.back").forEach((link) => {
 
 /* Glitch: the same engine and behaviour as on the main page (see docs/design-system/MASTER.md) */
 (() => {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (CRAWLER || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const NOISE = "█▓▒░#/\\<>*+=01";
   const rand = (min, max) => min + Math.random() * (max - min);
   const pick = (chars) => chars[Math.floor(Math.random() * chars.length)];

@@ -1184,6 +1184,9 @@
   <script src="vendor/gsap.min.js"></script>
   <script src="vendor/ScrollTrigger.min.js"></script>
   <script>
+    /* Search robots index what they see: they get the Russian markup, and the glitch never scrambles their text */
+    const CRAWLER = /Googlebot|Google-InspectionTool|bingbot|YandexBot|bot\/|crawler|spider/i.test(navigator.userAgent);
+
     (() => {
       const translations = {
         ru: {
@@ -1267,7 +1270,7 @@
       const deviceLanguages = Array.isArray(navigator.languages) && navigator.languages.length
         ? navigator.languages
         : [navigator.language || "en"];
-      const deviceLang = deviceLanguages.some((lang) => /^ru(?:-|$)/i.test(lang)) ? "ru" : "en";
+      const deviceLang = CRAWLER || deviceLanguages.some((lang) => /^ru(?:-|$)/i.test(lang)) ? "ru" : "en";
       const initialLang = requested === "en" || requested === "ru"
         ? requested
         : (saved === "en" || saved === "ru" ? saved : deviceLang);
@@ -1307,7 +1310,7 @@
 
     /* Glitch: random bursts on the hero title, hover and scroll-in bursts on releases */
     (() => {
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if (CRAWLER || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       const NOISE = "█▓▒░#/\\<>*+=01";
       const rand = (min, max) => min + Math.random() * (max - min);
       const pick = (chars) => chars[Math.floor(Math.random() * chars.length)];
