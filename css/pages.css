@@ -256,7 +256,7 @@ main {
 }
 
 /* "Back" on the left and "Home" on the right, one row above the page */
-.nav-row { display: flex; justify-content: space-between; gap: .5rem; }
+.nav-row { position: relative; z-index: 1; /* stays above the track card pulled under it on phones */ display: flex; justify-content: space-between; gap: .5rem; }
 
 /* "Back" and "Home": a button on the dark panel, like the platform buttons; the white block snaps in over its full height */
 .back svg {
@@ -301,8 +301,6 @@ main {
   letter-spacing: .1em;
   text-transform: uppercase;
 }
-
-.nav-row + .glitch-title { margin-top: 1.5rem; }
 
 /* Big titles glitch like the section titles on the main page */
 .glitch-title {
@@ -587,7 +585,7 @@ h2 {
   letter-spacing: .1em;
 }
 
-/* Details column is as tall as the cover: "Back" at its top, the tiles at its bottom */
+/* Details column is as tall as the cover: the title at its top, the tiles at its bottom */
 .track > div {
   display: flex;
   flex-direction: column;
@@ -965,10 +963,10 @@ h2 {
 
   /* track card: its blur starts at the very top, under the header; only the cover shrinks to make the card fit */
   .header { position: relative; z-index: 1; }
-  .track { margin-top: -5.9rem; /* header 4.4rem + main's top padding */ padding-top: 4.4rem; }
+  .track { margin-top: -8.9rem; /* header 4.4rem + main's top padding 1.5rem + "Back" 3rem */ padding-top: 10.4rem; }
   /* at least the whole screen, also once the browser bar hides: no black strip under the card */
   .track { min-height: 100lvh; align-content: start; }
-  .track .release-cover { justify-self: center; width: min(100%, max(8.5rem, 100svh - 37.5rem)); }
+  .track .release-cover { justify-self: center; width: min(100%, max(8.5rem, 100svh - 39rem)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
