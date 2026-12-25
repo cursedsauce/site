@@ -692,12 +692,6 @@ h2,
 
 .player:not(.is-open) .player-lyrics { display: none; }
 
-.player.is-open .player-lyrics { animation: player-in .32s cubic-bezier(.23,1,.32,1); }
-
-@keyframes player-in {
-  from { opacity: 0; transform: translateY(1.5rem); }
-}
-
 html.player-open { overflow: hidden; }
 html { --bar: 0px; }
 html.has-player { --bar: calc(4.5rem + env(safe-area-inset-bottom)); }
@@ -1305,9 +1299,14 @@ html.page-framed { overflow: hidden; }
   display: none;
   flex: none;
   margin-top: auto;
+  justify-content: center;
+  gap: .5rem;
+  padding-inline: .75rem;
   font: 900 clamp(1.05rem, 1.6vw, 1.5rem)/1 var(--sans); /* as the names on the social tiles */
   letter-spacing: .02em;
 }
+
+.release .release-listen svg { width: auto; height: 1rem; }
 
 .platform-link:hover,
 .platform-link:focus-visible {
@@ -1387,7 +1386,6 @@ html.page-framed { overflow: hidden; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .player.is-open .player-lyrics { animation: none; }
   .tile,
   .platform-link,
   .release-artists a,

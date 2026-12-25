@@ -20,6 +20,8 @@
   const RESTART_AFTER = 3; // s into the track, "previous" starts it over instead
   const REPEAT = ["off", "list", "one"]; // the button goes through them in turn
   const LEAVE = 180; // ms the old track slides away
+  const OPENING = 460; // ms
+  const CLOSING = 340;
   const EASE = "cubic-bezier(.23,1,.32,1)";
   const LEAD = 0.2; // s a line lights up before it is sung, so that the animation ends in time
 
@@ -32,7 +34,8 @@
   let switching = false;
 
   const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
-  const isOpen = () => player.classList.contains("is-open");
+  let opened = false; // while closing, the "is-open" class stays until the animation ends
+  const isOpen = () => opened;
 
   /* ---- Lyrics ---- */
 
@@ -139,14 +142,93 @@
     sync();
   }
 
-  function setOpen(open) {
-    if (open === isOpen()) return;
-    player.classList.toggle("is-open", open);
+  const part = (name) => player.querySelector(`.player-${name}`);
+  const movable = ["info", "names", "previous", "play", "next", "repeat", "now", "seek", "total", "toggle", "close"].map(part);
+  let morph = []; // running animations of opening or closing
+  let pulled = false; // they follow the finger, or finish what it has begun
+
+  // The bar rises into the full screen (or back): the sheet slides, its parts travel between their two places
+  // easing is "linear" when the finger leads. Returns the way of the sheet, px
+  function animateOpen(open, easing = EASE) {
+    const scroll = view.scrollTop;
+    const measure = (on) => {
+      player.classList.toggle("is-open", on);
+      return new Map([player, ...movable].map((el) => [el, el.getBoundingClientRect()]));
+    };
+    const bar = measure(false);
+    const full = measure(true);
+    view.scrollTop = scroll; // hidden for a moment by the measuring, it lost its place
+    if (open) center(false);
+
+    const drop = full.get(player).height - bar.get(player).height;
+    const run = (el, closedPose, openPose) => {
+      const keyframes = open ? [closedPose, openPose] : [openPose, closedPose];
+      morph.push(el.animate(keyframes, { duration: open ? OPENING : CLOSING, easing, fill: "both" }));
+    };
+    run(player, { transform: `translateY(${drop}px)` }, { transform: "none" });
+    run(player.querySelector(".player-backdrop:not(:has(~ .player-backdrop))"), { transform: `translateY(${-drop / 2}px)` }, { transform: "none" });
+    // the lyrics show only near the open end: the moving bar must not cross them
+    const hidden = { opacity: 0 };
+    const shown = { opacity: 1 };
+    morph.push(view.animate(open ? [hidden, { ...hidden, offset: 0.6 }, shown] : [shown, { ...hidden, offset: 0.4 }, hidden],
+      { duration: open ? OPENING : CLOSING, easing, fill: "both" }));
+    run(toggle.firstElementChild, { transform: "rotate(0deg)" }, { transform: "rotate(180deg)" });
+
+    const info = part("info");
+    const shift = (el) => [bar.get(el).x - full.get(el).x, bar.get(el).y - full.get(el).y];
+    movable.forEach((el) => {
+      const from = bar.get(el);
+      const to = full.get(el);
+      if (!from.width) return run(el, { opacity: 0 }, { opacity: 1 }); // only the open player has it
+      let [x, y] = shift(el);
+      let extra = "";
+      if (el === part("names")) { // moves inside the moving info
+        const [infoX, infoY] = shift(info);
+        x -= infoX;
+        y -= infoY;
+      } else {
+        y -= drop;
+        if (el !== info) {
+          x += (from.width - to.width) / 2;
+          y += (from.height - to.height) / 2;
+        }
+        if (el === seek) extra = ` scaleX(${from.width / to.width})`;
+      }
+      // the wide "play" grows out of the square one, the names never run under the arrow
+      const cut = Math.max(to.width - from.width, 0);
+      const clip = el === playButton ? (px) => `inset(0 ${px / 2}px)` : el === info && ((px) => `inset(0 ${px}px 0 0)`);
+      run(el,
+        { transform: `translate(${x}px, ${y}px)${extra}`, ...(clip && { clipPath: clip(cut) }) },
+        { transform: "none", ...(clip && { clipPath: clip(0) }) });
+    });
+    morph[0].onfinish = settle;
+    return drop;
+  }
+
+  function settle() {
+    morph.forEach((animation) => animation.cancel());
+    morph = [];
+    pulled = false;
+    player.classList.toggle("is-open", opened);
+  }
+
+  function markOpen(open) {
+    opened = open;
     root.classList.toggle("player-open", open);
     toggle.setAttribute("aria-expanded", String(open));
     updateInert();
     manualUntil = 0;
-    if (open) center(false);
+  }
+
+  function setOpen(open, instantly = false) {
+    if (open === isOpen()) return;
+    markOpen(open);
+    if (pulled) settle();
+    if (instantly || calm.matches || document.hidden) {
+      settle();
+      center(false);
+    } else if (morph.length) morph.forEach((animation) => animation.reverse()); // changed their mind halfway
+    else animateOpen(open);
   }
 
   function showState() {
@@ -247,7 +329,8 @@
   });
   toggle.addEventListener("click", () => setOpen(!isOpen()));
   player.querySelector(".player-close").addEventListener("click", () => {
-    setOpen(false);
+    setOpen(false, true);
+    settle();
     audio.pause();
     audio.currentTime = 0;
     player.hidden = true;
@@ -324,6 +407,66 @@
     });
     area.addEventListener("pointerup", endSwipe);
     area.addEventListener("pointercancel", endSwipe);
+  });
+
+  // A pull down closes the player: from the track's name, from the top of the screen,
+  // or from anywhere on the lyrics while they are at their beginning. The sheet follows the finger
+  const TOP_EDGE = 96; // px
+  let pull = null;
+
+  const pose = (progress) => morph.forEach((animation) => { animation.currentTime = progress * CLOSING; });
+
+  function glide(from, to) {
+    if (calm.matches) return settle();
+    const start = performance.now();
+    const step = (time) => {
+      if (!pulled) return;
+      const done = Math.min(Math.max(time - start, 0) / 300, 1);
+      pose(from + (to - from) * (1 - (1 - done) ** 3));
+      if (done < 1) requestAnimationFrame(step);
+      else settle();
+    };
+    requestAnimationFrame(step);
+  }
+
+  function endPull(event) {
+    if (!pull) return;
+    const { dy, way, start } = pull;
+    pull = null;
+    if (!way || !pulled) return;
+    const flick = dy > 24 && dy / (event.timeStamp - start) > 0.2; // px per ms
+    const close = event.type === "touchend" && (dy > 120 || flick);
+    if (close) markOpen(false);
+    glide(Math.min(dy / way, 1), close ? 1 : 0);
+  }
+
+  [view, part("info")].forEach((area) => {
+    area.addEventListener("touchstart", (event) => {
+      const { clientX, clientY } = event.touches[0];
+      const allowed = area !== view || view.scrollTop <= 0 || clientY < TOP_EDGE;
+      if (event.touches.length > 1 || !isOpen() || morph.length || !allowed) return;
+      pull = { x: clientX, y: clientY, start: event.timeStamp, dy: 0, way: 0 };
+    }, { passive: true });
+    area.addEventListener("touchmove", (event) => {
+      if (!pull) return;
+      const { clientX, clientY } = event.touches[0];
+      const dy = clientY - pull.y;
+      if (!pull.way) {
+        const dx = Math.abs(clientX - pull.x);
+        if (!dx && !dy) return;
+        if (dy <= dx || !event.cancelable || switching || (swipe && swipe.moving)) { pull = null; return; } // a scroll or a sideways swipe
+        swipe = null;
+        pull.way = animateOpen(false, "linear");
+        pulled = true;
+        morph.forEach((animation) => animation.pause());
+      }
+      event.preventDefault(); // the lyrics stay
+      if (!pulled) return; // closed meanwhile in another way
+      pull.dy = Math.max(dy, 0);
+      pose(Math.min(pull.dy / pull.way, 1));
+    }, { passive: false });
+    area.addEventListener("touchend", endPull);
+    area.addEventListener("touchcancel", endPull);
   });
 
   /* ---- The rest of the site while the player is on screen ---- */
