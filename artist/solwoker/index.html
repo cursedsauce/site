@@ -2,6 +2,7 @@
 <html lang="ru" data-title-en="Solwoker — artist">
 <head>
   <meta charset="utf-8" />
+  <script src="/js/resume.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Solwoker (Солвокер) — артист</title>
   <meta name="description" content="Solwoker (Солвокер) — артист и автор. Треки: Distance Falling, Heartcore. Официальные соцсети: YouTube, Instagram, Twitch, TikTok, Telegram." />
@@ -38,7 +39,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,400..700&amp;family=Inter:wght@800;900&amp;display=swap" />
-  <link rel="stylesheet" href="/css/pages.css?v=33ae3720" />
+  <link rel="stylesheet" href="/css/pages.css?v=610ae45d" />
+  <link rel="preload" as="image" href="/images/404/figure.webp?v=bf085bf1" fetchpriority="high" />
 
   <script type="application/ld+json">
 {
@@ -142,15 +144,23 @@
     <div class="nav-row"><a class="snap-link back" href="/#music"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10.6 4.6 12 6l-5 5h14v2H7l5 5-1.4 1.4L3.2 12z"/></svg><span data-i18n="back">Назад</span></a><a class="snap-link home" href="/"><span data-i18n="goHome">Главная</span></a></div>
     <div class="profile">
       <div class="profile-scene">
+        <script>document.currentScript.parentElement.classList.add("is-loading");</script>
         <img src="/images/stars.webp" class="scene-layer" alt="" decoding="async" fetchpriority="high" />
         <img src="/images/nebula.webp" class="scene-layer" alt="" decoding="async" />
         <div class="profile-title" aria-hidden="true">
           <p class="scene-name"><span class="glitch-title" data-text="Solwoker"><span>Solwoker</span></span></p>
         </div>
         <img src="/images/rocks.webp" class="scene-layer scene-foreground" alt="" decoding="async" />
-        <img src="/images/404/figure.webp?v=bf085bf1" class="scene-layer scene-figure scene-figure-solwoker" alt="" decoding="async" />
+        <img src="/images/404/figure.webp?v=bf085bf1" class="scene-layer scene-figure scene-figure-solwoker" alt="" decoding="async" fetchpriority="high" />
         <div class="scene-shade"></div>
       </div>
+      <script>
+        (() => {
+          const scene = document.currentScript.previousElementSibling;
+          Promise.allSettled([...scene.querySelectorAll(".scene-layer")].map((layer) => layer.decode()))
+            .then(() => scene.classList.remove("is-loading"));
+        })();
+      </script>
       <div class="profile-body">
         <img class="avatar" src="/images/avatars/solwoker.webp" width="320" height="320" alt="" />
         <div class="profile-info">

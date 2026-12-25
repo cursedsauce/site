@@ -30,6 +30,7 @@
   let manualUntil = 0;
   let seeking = false;
   let track = "";
+  let trackPage = "";
   let neighbours = {}; // pages of the previous and the next track
   let switching = false;
 
@@ -69,8 +70,8 @@
     view.scrollTop = 0;
   }
 
-  function center(smooth) {
-    if (!isOpen() || Date.now() < manualUntil) return;
+  function center(smooth, opening = false) {
+    if (!(isOpen() || opening) || Date.now() < manualUntil) return;
     const line = lines[Math.max(active, 0)];
     if (!line) return;
     view.scrollTo({
@@ -123,12 +124,13 @@
 
   // Takes the track from a track page: this one or one opened in the frame
   function load(doc) {
-    const { title, artist, page: trackPage, previous, next, cover, src } = doc.getElementById("player").dataset;
+    const { title, artist, page: pagePath, previous, next, cover, src } = doc.getElementById("player").dataset;
     if (track === src) return;
     track = src;
     neighbours = { previous, next };
     audio.src = src;
     paintBackdrop(cover);
+    trackPage = pagePath;
     player.querySelector(".player-info").href = trackPage;
     player.querySelector(".player-cover").src = cover;
     player.querySelector(".player-title").textContent = title;
@@ -158,7 +160,10 @@
     const bar = measure(false);
     const full = measure(true);
     view.scrollTop = scroll; // hidden for a moment by the measuring, it lost its place
-    if (open) center(false);
+    if (open) {
+      manualUntil = 0;
+      center(false, true);
+    }
 
     const drop = full.get(player).height - bar.get(player).height;
     const run = (el, closedPose, openPose) => {
@@ -244,8 +249,19 @@
     }
   }
 
+  let leaving = null; // the animation after the cross
+
+  function endLeaving() {
+    if (!leaving) return;
+    leaving.cancel();
+    leaving = null;
+    player.classList.remove("is-leaving", "is-open");
+    audio.currentTime = 0;
+  }
+
   function play() {
     if (player.hidden) {
+      endLeaving();
       player.hidden = false;
       root.classList.add("has-player");
       addBackEntry();
@@ -329,12 +345,25 @@
   });
   toggle.addEventListener("click", () => setOpen(!isOpen()));
   player.querySelector(".player-close").addEventListener("click", () => {
-    setOpen(false, true);
+    const full = player.classList.contains("is-open");
+    const { top } = player.getBoundingClientRect();
+    const scroll = view.scrollTop;
+    if (isOpen()) markOpen(false);
     settle();
     audio.pause();
-    audio.currentTime = 0;
     player.hidden = true;
     root.classList.remove("has-player");
+    if (calm.matches || document.hidden) { audio.currentTime = 0; return; }
+
+    // Stopped already; what was on the screen slides down
+    player.classList.add("is-leaving");
+    player.classList.toggle("is-open", full);
+    view.scrollTop = scroll;
+    const rest = player.getBoundingClientRect();
+    leaving = player.animate(
+      { transform: [`translateY(${top - rest.top}px)`, `translateY(${rest.height}px)`] },
+      { duration: full ? CLOSING : 240, easing: EASE, fill: "forwards" });
+    leaving.onfinish = endLeaving;
   });
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape" || !isOpen()) return;
@@ -410,11 +439,12 @@
   });
 
   // A pull down closes the player: from the track's name, from the top of the screen,
-  // or from anywhere on the lyrics while they are at their beginning. The sheet follows the finger
+  // or from anywhere on the lyrics while they are at their beginning. A pull up on the closed bar opens it.
+  // The sheet follows the finger
   const TOP_EDGE = 96; // px
   let pull = null;
 
-  const pose = (progress) => morph.forEach((animation) => { animation.currentTime = progress * CLOSING; });
+  const pose = (progress) => morph.forEach((animation) => { animation.currentTime = progress * animation.effect.getTiming().duration; });
 
   function glide(from, to) {
     if (calm.matches) return settle();
@@ -431,39 +461,39 @@
 
   function endPull(event) {
     if (!pull) return;
-    const { dy, way, start } = pull;
+    const { distance, way, start, opening } = pull;
     pull = null;
     if (!way || !pulled) return;
-    const flick = dy > 24 && dy / (event.timeStamp - start) > 0.2; // px per ms
-    const close = event.type === "touchend" && (dy > 120 || flick);
-    if (close) markOpen(false);
-    glide(Math.min(dy / way, 1), close ? 1 : 0);
+    const flick = distance > 24 && distance / (event.timeStamp - start) > 0.2; // px per ms
+    const enough = event.type === "touchend" && (distance > 120 || flick);
+    if (enough) markOpen(opening);
+    glide(Math.min(distance / way, 1), enough ? 1 : 0);
   }
 
-  [view, part("info")].forEach((area) => {
+  [view, part("bar")].forEach((area) => {
     area.addEventListener("touchstart", (event) => {
       const { clientX, clientY } = event.touches[0];
       const allowed = area !== view || view.scrollTop <= 0 || clientY < TOP_EDGE;
-      if (event.touches.length > 1 || !isOpen() || morph.length || !allowed) return;
-      pull = { x: clientX, y: clientY, start: event.timeStamp, dy: 0, way: 0 };
+      if (event.touches.length > 1 || morph.length || !allowed || event.target === seek) return;
+      pull = { x: clientX, y: clientY, start: event.timeStamp, distance: 0, way: 0, opening: !isOpen() };
     }, { passive: true });
     area.addEventListener("touchmove", (event) => {
       if (!pull) return;
       const { clientX, clientY } = event.touches[0];
-      const dy = clientY - pull.y;
+      const distance = (clientY - pull.y) * (pull.opening ? -1 : 1);
       if (!pull.way) {
         const dx = Math.abs(clientX - pull.x);
-        if (!dx && !dy) return;
-        if (dy <= dx || !event.cancelable || switching || (swipe && swipe.moving)) { pull = null; return; } // a scroll or a sideways swipe
+        if (!dx && !distance) return;
+        if (distance <= dx || !event.cancelable || switching || (swipe && swipe.moving)) { pull = null; return; } // a scroll or a sideways swipe
         swipe = null;
-        pull.way = animateOpen(false, "linear");
+        pull.way = animateOpen(pull.opening, "linear");
         pulled = true;
         morph.forEach((animation) => animation.pause());
       }
       event.preventDefault(); // the lyrics stay
-      if (!pulled) return; // closed meanwhile in another way
-      pull.dy = Math.max(dy, 0);
-      pose(Math.min(pull.dy / pull.way, 1));
+      if (!pulled) return; // opened or closed meanwhile in another way
+      pull.distance = Math.max(distance, 0);
+      pose(Math.min(pull.distance / pull.way, 1));
     }, { passive: false });
     area.addEventListener("touchend", endPull);
     area.addEventListener("touchcancel", endPull);
@@ -491,7 +521,15 @@
     if (framed) document.title = frame.contentDocument.title;
   });
 
+  // During the intro the bar is a plain black strip; the music goes on
+  function setIntro(on) {
+    player.classList.toggle("is-intro", on);
+    player.inert = on;
+  }
+
   function setFramed(on) {
+    root.classList.remove("is-resuming");
+    if (!on) setIntro(false);
     framed = on;
     root.classList.toggle("page-framed", on);
     if (frame) frame.hidden = !on;
@@ -508,9 +546,15 @@
       frame = document.createElement("iframe");
       frame.className = "page-frame";
       frame.hidden = true;
+      frame.addEventListener("intro", () => { // the main page: its intro has begun
+        setFramed(true);
+        setIntro(true);
+      });
+      frame.addEventListener("introend", () => setIntro(false));
       frame.addEventListener("load", () => {
         const doc = frame.contentDocument;
         if (!doc || doc.URL === "about:blank") return;
+        if (!doc.querySelector(".intro")) setIntro(false); // left the main page before its intro ended
         matchLanguage(document, doc.documentElement.lang);
         doc.addEventListener("langchange", () => matchLanguage(document, doc.documentElement.lang));
         frame.title = document.title = doc.title;
@@ -523,6 +567,7 @@
       frame.src = url.href;
       player.before(frame);
     } else if (frame.contentWindow.location.href === url.href) {
+      if (!framed && url.pathname === "/") return frame.contentWindow.location.reload(); // back on the main page: the intro again
       matchLanguage(frame.contentDocument, root.lang);
       setFramed(true);
       document.title = frame.contentDocument.title;
@@ -574,4 +619,45 @@
   });
 
   bindCover(document);
+
+  /* ---- A page refresh: the bar comes back with the same track at the same place ---- */
+
+  const SAVED = "solwoker-player";
+  const SAVED_URL = "solwoker-player-url"; // the refreshed page, when it was not this one (js/resume.js)
+
+  window.addEventListener("pagehide", () => {
+    try {
+      if (player.hidden) sessionStorage.removeItem(SAVED);
+      else sessionStorage.setItem(SAVED, JSON.stringify({ page: trackPage, time: audio.currentTime, playing: !audio.paused, repeat: repeat.dataset.mode }));
+    } catch (error) { /* storage blocked: a refresh turns the player off */ }
+  });
+
+  function restore(saved, doc) {
+    audio.preload = "auto";
+    load(doc);
+    audio.addEventListener("loadedmetadata", () => { audio.currentTime = saved.time; }, { once: true });
+    repeat.dataset.mode = saved.repeat;
+    audio.loop = saved.repeat === "one";
+    player.hidden = false;
+    root.classList.add("has-player");
+    if (saved.playing) audio.play().catch(showState); // a browser may want a tap first: then the bar waits on "play"
+  }
+
+  let saved = null;
+  let refreshed = null;
+  try {
+    saved = JSON.parse(sessionStorage.getItem(SAVED));
+    refreshed = sessionStorage.getItem(SAVED_URL);
+    sessionStorage.removeItem(SAVED_URL);
+  } catch (error) { /* storage blocked: nothing to bring back */ }
+
+  if (refreshed) {
+    history.replaceState({ player: true }, "", refreshed);
+    show(new URL(refreshed));
+  }
+  if (saved) {
+    if (saved.page === home.pathname) restore(saved, document);
+    else fetchTrack(saved.page).then((doc) => { if (player.hidden) restore(saved, doc); })
+      .catch((error) => console.error("Player: the track did not come back", error));
+  }
 })();

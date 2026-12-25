@@ -2,6 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8" />
+  <script src="/js/resume.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Solwoker (Солвокер) — музыка, релизы и соцсети</title>
   <meta name="description" content="Официальный сайт Solwoker (Солвокер): музыка и релизы Distance Falling и Heartcore, ссылки на Spotify, Apple Music, YouTube Music, SoundCloud, YouTube, Instagram, Twitch, TikTok и Telegram." />
@@ -1047,9 +1048,13 @@
   </div>
   <script>
     // Page can't be scrolled while the intro is on screen (the intro is hidden under reduced motion).
-    // No intro when the page is opened under the playing track (js/player.js shows it in a frame).
-    if (window.parent !== window) document.querySelector(".intro").remove();
-    else if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("intro-lock");
+    // It plays on every visit: under the playing track js/player.js must show its frame now, not after the load,
+    // and a page the browser kept for "Back" starts over.
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.documentElement.classList.add("intro-lock");
+      if (window.frameElement) window.frameElement.dispatchEvent(new Event("intro"));
+      window.addEventListener("pageshow", (event) => { if (event.persisted) location.reload(); });
+    }
     // Phones and tablets get a lighter set of effects (see .lite rules and the glitch script).
     if (window.matchMedia("(hover: none) and (pointer: coarse)").matches) document.documentElement.classList.add("lite");
   </script>
@@ -1535,6 +1540,8 @@
           intro.remove();
         };
         setTimeout(unlockScroll, 2100);
+        // The black starts to fade: the player's bar under the frame comes back with the page
+        if (window.frameElement) setTimeout(() => window.frameElement.dispatchEvent(new Event("introend")), 1450);
         intro.addEventListener("animationend", (e) => {
           if (e.target === intro) removeIntro();
         });

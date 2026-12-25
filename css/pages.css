@@ -393,6 +393,8 @@ h2,
   object-position: center center;
 }
 
+.profile-scene.is-loading > * { visibility: hidden; } /* until all the layers are ready: then the whole scene at once */
+
 .scene-foreground,
 .scene-figure { object-position: center bottom; }
 
@@ -675,7 +677,15 @@ h2,
   background: #000;
 }
 
-.player[hidden] { display: none; }
+.player[hidden]:not(.is-leaving) { display: none; }
+.player.is-leaving { pointer-events: none; }
+
+/* The main page's intro in the frame: the bar is black too, then comes back along with the page (the same fade) */
+.player-bar,
+.player-backdrop { transition: opacity 1.65s cubic-bezier(.45, 0, .25, 1); }
+.is-intro > .player-bar,
+.is-intro > .player-backdrop,
+.is-intro > .player-lyrics { opacity: 0; transition: none; }
 
 .player-backdrop {
   position: absolute;
@@ -712,6 +722,9 @@ html.has-player body { padding-bottom: var(--bar); } /* the footer stays above t
 /* Not display: none: while a page loads here, its scripts measure the layout (the hero parallax loses the figure's scale) */
 .page-frame[hidden] { display: block; visibility: hidden; }
 html.page-framed { overflow: hidden; }
+
+/* After a refresh the track's page only carries the player: it stays black until the refreshed page opens over it */
+html.is-resuming body > :not(.page-frame, .player) { visibility: hidden; }
 
 .player-lyrics {
   position: relative;
