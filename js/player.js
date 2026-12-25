@@ -279,17 +279,35 @@
     return doc;
   }
 
-  // The cover, the names and the lyrics move sideways: side -1 is the left, 1 the right
-  // from: px, where the finger has let them go
+  // The cover, the names and the lyrics move sideways. Plain styles, not element.animate(): on a phone
+  // a replaced animation may leave its layer transparent, and the new track plays unseen
   const sliding = [player.querySelector(".player-cover"), player.querySelector(".player-names"), view];
-  const dragged = (dx) => ({ opacity: 1 - Math.min(Math.abs(dx) / 300, 0.6), transform: `translateX(${dx}px)` });
+  const HERE = { x: 0, opacity: 1 };
+  const AWAY = 48; // px
+  const dragged = (x) => ({ x, opacity: 1 - Math.min(Math.abs(x) / 300, 0.6) });
+  let slideRun = 0; // a new move stops the one before it
 
-  function slide(side, leaving, from = 0) {
-    if (calm.matches || document.hidden) return []; // in a background tab animations stand still
-    const away = { opacity: 0, transform: `translateX(calc(${from}px + ${side * 3}rem))` };
-    const here = leaving ? dragged(from) : { opacity: 1, transform: "none" };
-    return sliding.map((el) =>
-      el.animate(leaving ? [here, away] : [away, here], { duration: leaving ? LEAVE : 420, easing: EASE, fill: leaving ? "forwards" : "none" }));
+  function put({ x, opacity }) {
+    const rest = !x && opacity === 1;
+    sliding.forEach((el) => {
+      el.style.opacity = rest ? "" : opacity;
+      el.style.transform = rest ? "" : `translateX(${x}px)`;
+    });
+  }
+
+  function slide(from, to, duration) {
+    const run = ++slideRun;
+    if (calm.matches || document.hidden) return put(HERE);
+    const start = performance.now();
+    const step = (time) => {
+      if (run !== slideRun) return;
+      const done = Math.min(Math.max(time - start, 0) / duration, 1);
+      const eased = 1 - (1 - done) ** 4;
+      put(done === 1 ? to : { x: from.x + (to.x - from.x) * eased, opacity: from.opacity + (to.opacity - from.opacity) * eased });
+      if (done < 1) requestAnimationFrame(step);
+    };
+    put(from);
+    requestAnimationFrame(step);
   }
 
   // The other track's name, sound and lyrics come from its page; the page on screen stays.
@@ -298,10 +316,11 @@
     if (switching) return;
     switching = true;
     const from = track;
-    const leaving = slide(-direction, true, dragOffset);
+    swipe = null; // the line under the finger is about to go, and its "pointerup" with it
+    slide(dragged(dragOffset), { x: dragOffset - direction * AWAY, opacity: 0 }, LEAVE);
     let side = -direction; // if the track does not load, the old one comes back from where it left
     try {
-      const [doc] = await Promise.all([fetchTrack(url), leaving.length && new Promise((done) => setTimeout(done, LEAVE))]);
+      const [doc] = await Promise.all([fetchTrack(url), !calm.matches && !document.hidden && new Promise((done) => setTimeout(done, LEAVE))]);
       if (track === from && !player.hidden) { // not closed or changed from a cover meanwhile
         load(doc);
         play();
@@ -312,8 +331,7 @@
       console.error("Player: the track did not load", error); // the current one goes on
       if (audio.ended) audio.currentTime = 0;
     } finally {
-      leaving.forEach((animation) => animation.cancel());
-      slide(side, false);
+      slide({ x: side * AWAY, opacity: 0 }, HERE, 420);
       switching = false;
       showState();
     }
@@ -411,15 +429,12 @@
     const { dx, moving, start } = swipe;
     swipe = null;
     if (!moving) return;
-    sliding.forEach((el) => { el.style.opacity = el.style.transform = ""; });
     manualUntil = 0;
     const flick = Math.abs(dx) > 24 && Math.abs(dx) / (event.timeStamp - start) > 0.2; // px per ms
     if (event.type === "pointerup" && !switching && (Math.abs(dx) > 80 || flick)) {
       if (dx < 0) change(neighbours.next, 1, dx);
       else change(neighbours.previous, -1, dx);
-    } else if (!calm.matches) {
-      sliding.forEach((el) => el.animate([dragged(dx), dragged(0)], { duration: 250, easing: EASE }));
-    }
+    } else slide(dragged(dx), HERE, 250);
   }
 
   [view, player.querySelector(".player-info")].forEach((area) => {
@@ -432,7 +447,8 @@
       swipe.dx = event.clientX - swipe.x;
       if (!swipe.moving && Math.abs(swipe.dx) < 10) return;
       swipe.moving = true;
-      sliding.forEach((el) => Object.assign(el.style, dragged(swipe.dx)));
+      slideRun++;
+      put(dragged(swipe.dx));
     });
     area.addEventListener("pointerup", endSwipe);
     area.addEventListener("pointercancel", endSwipe);
