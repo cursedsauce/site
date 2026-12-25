@@ -38,7 +38,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,400..700&amp;family=Inter:wght@800;900&amp;display=swap" />
-  <link rel="stylesheet" href="/css/pages.css?v=caa11035" />
+  <link rel="stylesheet" href="/css/pages.css?v=2c63ef6e" />
 
   <script type="application/ld+json">
 {
@@ -72,7 +72,14 @@
           "url": "https://solwoker.com/",
           "alternateName": "Солвокер"
         }
-      ]
+      ],
+      "duration": "PT1M37S",
+      "audio": {
+        "@type": "AudioObject",
+        "contentUrl": "https://solwoker.com/audio/DistanceFalling.mp3",
+        "encodingFormat": "audio/mpeg",
+        "duration": "PT1M37S"
+      }
     },
     {
       "@type": "BreadcrumbList",
@@ -86,8 +93,8 @@
         {
           "@type": "ListItem",
           "position": 2,
-          "name": "Музыка",
-          "item": "https://solwoker.com/#music"
+          "name": "Треки",
+          "item": "https://solwoker.com/track/"
         },
         {
           "@type": "ListItem",
@@ -105,8 +112,8 @@
   <header class="header">
     <a class="logo" href="/" aria-label="Главная Solwoker" data-i18n-aria="homeAria" data-glitch-card data-glitch-shift="6"><span class="logo-mark" data-glitch-surface><img src="/images/sol.svg" width="581" height="908" alt="" /></span></a>
     <nav class="header-center" aria-label="Основная навигация" data-i18n-aria="navAria">
-      <a href="/#socials" data-i18n="navSocials">Соцсети</a>
-      <a href="/#music" data-i18n="navMusic">Музыка</a>
+      <a href="/track/" data-i18n="navMusic">Треки</a>
+      <a href="/artist/" data-i18n="navArtists">Артисты</a>
     </nav>
     <button class="lang-switch header-right" id="lang-switch" type="button" aria-label="Switch to English"><span class="lang-thumb" aria-hidden="true"></span><span class="lang-code" aria-current="true">RU</span><span class="lang-code">EN</span></button>
   </header>
@@ -116,6 +123,7 @@
     <article class="track" style="--cover: url(/images/covers/distance-falling.webp)">
       <div class="release-cover" style="--cover: url(/images/covers/distance-falling.webp)" data-glitch-card>
         <img src="/images/covers/distance-falling.webp" width="600" height="600" alt="Обложка трека Distance Falling" fetchpriority="high" />
+        <button class="cover-play" type="button" aria-label="Слушать или пауза" data-i18n-aria="playAria"><svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4 20 12 7 20z"/></svg><svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 4h4v16H6zM14 4h4v16h-4z" shape-rendering="crispEdges"/></svg></button>
       </div>
       <div>
         <h1 class="glitch-title" data-text="Distance Falling"><span>Distance Falling</span></h1>
@@ -136,33 +144,33 @@
       <h2 id="lyrics-title" data-i18n="lyrics">Текст</h2>
       <div class="lyrics" lang="ru">
         <div>
-          <p><span class="lyrics-part">Припев</span><br />
-Убиваю твое время, сокращаю километры,<br />
-Мне не нужно это бремя — мир, где тебя рядом нету.<br />
-Позвони в ночи бессонной, дай мне горе сладких грез —<br />
-разобью лицо судьбе, разделившей нас всерьез.</p>
+          <p><span class="lyrics-part" data-i18n="partChorus">Припев</span><br />
+<span class="lyrics-line" data-t="15.4">Убиваю твое время, сокращаю километры,</span><br />
+<span class="lyrics-line" data-t="19.15">Мне не нужно это бремя — мир, где тебя рядом нету.</span><br />
+<span class="lyrics-line" data-t="23">Позвони в ночи бессонной, дай мне горе сладких грез —</span><br />
+<span class="lyrics-line" data-t="26.85">разобью лицо судьбе, разделившей нас всерьез.</span></p>
         </div>
         <div>
-          <p><span class="lyrics-part">Куплет 1</span><br />
-Choke the distance during fall, kicking them before I’ll go,<br />
-I don’t need this shit I’m gone<br />
-Steal me, bite me, turn me on — do it all no matter what<br />
-Between us is not so long — wild flame burn this world for sure,<br />
-Would you be my night brochure?</p>
+          <p><span class="lyrics-part" data-i18n="partVerse1">Куплет 1</span><br />
+<span class="lyrics-line" data-t="30.5">Choke the distance during fall, kicking them before I’ll go,</span><br />
+<span class="lyrics-line" data-t="34.6">I don’t need this shit I’m gone</span><br />
+<span class="lyrics-line" data-t="36.1">Steal me, bite me, turn me on — do it all no matter what</span><br />
+<span class="lyrics-line" data-t="40">Between us is not so long — wild flame burn this world for sure,</span><br />
+<span class="lyrics-line" data-t="44">Would you be my night brochure?</span></p>
         </div>
         <div>
-          <p><span class="lyrics-part">Куплет 2</span><br />
-Свайпаю страничку, до гематом на пальцах<br />
-Чаты, глюки, энергосы — бесконечно нравится.<br />
-Прячась ото всех, заставляю сердце плавиться.<br />
-Можешь отпустить, но в icloud’e останется.</p>
+          <p><span class="lyrics-part" data-i18n="partVerse2">Куплет 2</span><br />
+<span class="lyrics-line" data-t="45.7">Свайпаю страничку, до гематом на пальцах</span><br />
+<span class="lyrics-line" data-t="49.4">Чаты, глюки, энергосы — бесконечно нравится.</span><br />
+<span class="lyrics-line" data-t="53.35">Прячась ото всех, заставляю сердце плавиться.</span><br />
+<span class="lyrics-line" data-t="57.3">Можешь отпустить, но в icloud’e останется.</span></p>
         </div>
         <div>
-          <p><span class="lyrics-part">Припев</span><br />
-Убиваю твое время, сокращаю километры,<br />
-Мне не нужно это бремя — мир, где тебя рядом нету.<br />
-Позвони в ночи бессонной, дай мне горе сладких грез —<br />
-разобью лицо судьбе, разделившей нас всерьез.</p>
+          <p><span class="lyrics-part" data-i18n="partChorus">Припев</span><br />
+<span class="lyrics-line" data-t="61.9">Убиваю твое время, сокращаю километры,</span><br />
+<span class="lyrics-line" data-t="66">Мне не нужно это бремя — мир, где тебя рядом нету.</span><br />
+<span class="lyrics-line" data-t="69.6">Позвони в ночи бессонной, дай мне горе сладких грез —</span><br />
+<span class="lyrics-line" data-t="73.5">разобью лицо судьбе, разделившей нас всерьез.</span></p>
         </div>
       </div>
     </section>
@@ -173,7 +181,8 @@ Would you be my night brochure?</p>
       <a class="footer-logo" href="/" aria-label="Главная Solwoker" data-i18n-aria="homeAria" data-glitch-card data-glitch-shift="8"><span class="logo-mark" data-glitch-surface><img src="/images/sol.svg" width="581" height="908" alt="" loading="lazy" /></span></a>
       <nav class="footer-nav" aria-label="Навигация в подвале" data-i18n-aria="footerNavAria">
         <a href="/#socials" data-i18n="navSocials">Соцсети</a>
-        <a href="/#music" data-i18n="navMusic">Музыка</a>
+        <a href="/track/" data-i18n="navMusic">Треки</a>
+      <a href="/artist/" data-i18n="navArtists">Артисты</a>
       </nav>
       <div class="footer-socials" role="group" aria-label="Соцсети" data-i18n-aria="socialsTitle">
         <a class="platform-link" data-platform="youtube" aria-label="Официальный YouTube-канал Solwoker" data-i18n-aria="youtubeAria" title="Официальный YouTube-канал Solwoker" href="https://www.youtube.com/@solwoker" target="_blank" rel="noopener noreferrer" data-glitch-card data-glitch-shift="6" data-glitch-hover-only><span class="social-glitch" data-glitch-surface aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
@@ -189,6 +198,25 @@ Would you be my night brochure?</p>
     </div>
   </footer>
 
-  <script src="/js/pages.js?v=0d496b9f"></script>
+  <script src="/js/pages.js?v=5c7383fe"></script>
+  <section class="player" id="player" data-src="/audio/DistanceFalling.mp3?v=baf90241" data-title="Distance Falling" data-artist="Solwoker" data-page="/track/distance-falling/" data-previous="/track/heartcore/" data-next="/track/heartcore/" data-cover="/images/covers/distance-falling.webp" aria-label="Плеер" data-i18n-aria="playerAria" hidden>
+    <audio preload="none"></audio>
+    <div class="player-lyrics" lang="ru"></div>
+    <div class="player-bar">
+      <div class="player-controls">
+        <button class="player-button player-previous" type="button" aria-label="Предыдущий трек" data-i18n-aria="previousAria"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4h3v16H4zM20 4v16L8 12z"/></svg></button>
+        <button class="player-button player-play" type="button" aria-label="Слушать или пауза" data-i18n-aria="playAria"><svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4 20 12 7 20z"/></svg><svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 4h4v16H6zM14 4h4v16h-4z" shape-rendering="crispEdges"/></svg></button>
+        <button class="player-button player-next" type="button" aria-label="Следующий трек" data-i18n-aria="nextAria"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17 4h3v16h-3zM4 4l12 8L4 20z"/></svg></button>
+        <button class="player-button player-repeat" type="button" data-mode="off"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7h10v3l4-4-4-4v3H5v6h2zM17 17H7v-3l-4 4 4 4v-3h12v-6h-2z"/><path class="repeat-one" d="M13 15V9h-1l-2 1v1h1.5v4z"/></svg><span class="repeat-name" data-for="off" data-i18n="repeatOff">Повтор выключен</span><span class="repeat-name" data-for="list" data-i18n="repeatList">Повтор списка</span><span class="repeat-name" data-for="one" data-i18n="repeatOne">Повтор трека</span></button>
+      </div>
+      <a class="player-info" href="/track/distance-falling/"><img class="player-cover" width="600" height="600" alt="" /><span class="player-names"><span class="player-title"></span><span class="player-artist"></span></span></a>
+      <span class="player-time player-now">0:00</span>
+      <input class="player-seek" type="range" min="0" max="97" step="any" value="0" aria-label="Место в треке" data-i18n-aria="seekAria" />
+      <span class="player-time player-total">1:37</span>
+      <button class="player-button player-toggle" type="button" aria-expanded="false" aria-label="Текст на весь экран" data-i18n-aria="playerToggleAria"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 7.2 21 16.2 19.3 17.9 12 10.6 4.7 17.9 3 16.2z"/></svg></button>
+      <button class="player-button player-close" type="button" aria-label="Выключить плеер" data-i18n-aria="playerCloseAria"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5.4 4 12 10.6 18.6 4 20 5.4 13.4 12 20 18.6 18.6 20 12 13.4 5.4 20 4 18.6 10.6 12 4 5.4z"/></svg></button>
+    </div>
+  </section>
+  <script src="/js/player.js?v=25da048b"></script>
 </body>
 </html>

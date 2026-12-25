@@ -157,7 +157,7 @@
       place-items: center;
       background: #000;
       pointer-events: none;
-      animation: intro-black 4.2s .1s both;
+      animation: intro-black 3s .1s both;
     }
 
     html.intro-lock,
@@ -172,7 +172,7 @@
       font-weight: 900;
       text-transform: uppercase;
       transform: translateX(var(--jx, 0)) skewX(var(--sk, 0deg));
-      animation: intro-name 4.2s .1s both;
+      animation: intro-name 3s .1s both;
     }
 
     .intro-name::before,
@@ -838,6 +838,15 @@
       transition: background .16s cubic-bezier(.23,1,.32,1), color .16s cubic-bezier(.23,1,.32,1), transform .16s cubic-bezier(.23,1,.32,1);
     }
 
+    /* Phones: one "Listen" button to the track page instead of the platform icons */
+    .release .release-listen {
+      display: none;
+      flex: none;
+      margin-top: auto;
+      font: 900 clamp(1.05rem, 1.6vw, 1.5rem)/1 var(--sans); /* as the names on the social tiles */
+      letter-spacing: .02em;
+    }
+
     .platform-link:hover,
     .platform-link:focus-visible {
       background: #fff;
@@ -872,10 +881,11 @@
 
     /* Phones */
     @media (max-width: 600px) {
-      /* the release card of the wider screens, two per row; the buttons go 2×2 to stay 2.75rem+ wide */
+      /* the release card of the wider screens, two per row */
       .releases { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 1rem; }
       .release .release-title { font-size: clamp(1rem, 5vw, 1.5rem); }
-      .release .platforms { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .release .platforms { display: none; }
+      .release .release-listen { display: flex; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -1032,15 +1042,17 @@
   </div>
   <script>
     // Page can't be scrolled while the intro is on screen (the intro is hidden under reduced motion).
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("intro-lock");
+    // No intro when the page is opened under the playing track (js/player.js shows it in a frame).
+    if (window.parent !== window) document.querySelector(".intro").remove();
+    else if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("intro-lock");
     // Phones and tablets get a lighter set of effects (see .lite rules and the glitch script).
     if (window.matchMedia("(hover: none) and (pointer: coarse)").matches) document.documentElement.classList.add("lite");
   </script>
   <header class="header">
     <a class="logo" href="#top" aria-label="Главная Solwoker" data-i18n-aria="homeAria" data-glitch-card data-glitch-shift="6"><span class="logo-mark" data-glitch-surface><img src="images/sol.svg" width="581" height="908" alt="" /></span></a>
     <nav class="header-center" aria-label="Основная навигация" data-i18n-aria="navAria">
-      <a href="#socials" data-i18n="navSocials">Соцсети</a>
-      <a href="#music" data-i18n="navMusic">Музыка</a>
+      <a href="track/" data-i18n="navMusic">Треки</a>
+      <a href="artist/" data-i18n="navArtists">Артисты</a>
     </nav>
     <button class="lang-switch header-right" id="lang-switch" type="button" aria-label="Switch language"><span class="lang-thumb" aria-hidden="true"></span><span class="lang-code">RU</span><span class="lang-code">EN</span></button>
   </header>
@@ -1121,6 +1133,7 @@
           <h3 class="release-title" data-glitch-text>Distance Falling</h3>
           <p class="release-artists"><a href="artist/solwoker/">Solwoker</a></p>
           <p class="release-year">2026</p>
+          <a class="platform-link release-listen" href="track/distance-falling/" aria-label="Слушать Distance Falling" data-i18n-aria="distanceAria" data-glitch-card data-glitch-shift="6" data-glitch-hover-only><span class="social-glitch" data-glitch-surface aria-hidden="true"></span><span data-i18n="listenTrack">Слушать</span></a>
           <span class="platforms" aria-label="Слушать Distance Falling" data-i18n-aria="distanceAria">
             <a class="platform-link" data-service="spotify" href="https://open.spotify.com/search/Distance%20Falling%20Solwoker" target="_blank" rel="noopener noreferrer" aria-label="Spotify" title="Spotify" data-glitch-card data-glitch-shift="6" data-glitch-hover-only><span class="social-glitch" data-glitch-surface aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg></a>
             <a class="platform-link" data-service="apple" href="https://music.apple.com/us/search?term=Distance%20Falling%20Solwoker" target="_blank" rel="noopener noreferrer" aria-label="Apple Music" title="Apple Music" data-glitch-card data-glitch-shift="6" data-glitch-hover-only><span class="social-glitch" data-glitch-surface aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M23.994 6.124a9.23 9.23 0 00-.24-2.19c-.317-1.31-1.062-2.31-2.18-3.043a5.022 5.022 0 00-1.877-.726 10.496 10.496 0 00-1.564-.15c-.04-.003-.083-.01-.124-.013H5.986c-.152.01-.303.017-.455.026-.747.043-1.49.123-2.193.4-1.336.53-2.3 1.452-2.865 2.78-.192.448-.292.925-.363 1.408-.056.392-.088.785-.1 1.18 0 .032-.007.062-.01.093v12.223c.01.14.017.283.027.424.05.815.154 1.624.497 2.373.65 1.42 1.738 2.353 3.234 2.801.42.127.856.187 1.293.228.555.053 1.11.06 1.667.06h11.03a12.5 12.5 0 001.57-.1c.822-.106 1.596-.35 2.295-.81a5.046 5.046 0 001.88-2.207c.186-.42.293-.87.37-1.324.113-.675.138-1.358.137-2.04-.002-3.8 0-7.595-.003-11.393zm-6.423 3.99v5.712c0 .417-.058.827-.244 1.206-.29.59-.76.962-1.388 1.14-.35.1-.706.157-1.07.173-.95.045-1.773-.6-1.943-1.536a1.88 1.88 0 011.038-2.022c.323-.16.67-.25 1.018-.324.378-.082.758-.153 1.134-.24.274-.063.457-.23.51-.516a.904.904 0 00.02-.193c0-1.815 0-3.63-.002-5.443a.725.725 0 00-.026-.185c-.04-.15-.15-.243-.304-.234-.16.01-.318.035-.475.066-.76.15-1.52.303-2.28.456l-2.325.47-1.374.278c-.016.003-.032.01-.048.013-.277.077-.377.203-.39.49-.002.042 0 .086 0 .13-.002 2.602 0 5.204-.003 7.805 0 .42-.047.836-.215 1.227-.278.64-.77 1.04-1.434 1.233-.35.1-.71.16-1.075.172-.96.036-1.755-.6-1.92-1.544-.14-.812.23-1.685 1.154-2.075.357-.15.73-.232 1.108-.31.287-.06.575-.116.86-.177.383-.083.583-.323.6-.714v-.15c0-2.96 0-5.922.002-8.882 0-.123.013-.25.042-.37.07-.285.273-.448.546-.518.255-.066.515-.112.774-.165.733-.15 1.466-.296 2.2-.444l2.27-.46c.67-.134 1.34-.27 2.01-.403.22-.043.442-.088.663-.106.31-.025.523.17.554.482.008.073.012.148.012.223.002 1.91.002 3.822 0 5.732z"/></svg></a>
@@ -1136,6 +1149,7 @@
           <h3 class="release-title" data-glitch-text>Heartcore</h3>
           <p class="release-artists"><a href="artist/solwoker/">Solwoker</a> <span aria-hidden="true">×</span> <a href="artist/avoke/">Apostol</a> <span aria-hidden="true">×</span> <a href="artist/mrazb/">Mrazb</a></p>
           <p class="release-year">2025</p>
+          <a class="platform-link release-listen" href="track/heartcore/" aria-label="Слушать Heartcore" data-i18n-aria="heartcoreAria" data-glitch-card data-glitch-shift="6" data-glitch-hover-only><span class="social-glitch" data-glitch-surface aria-hidden="true"></span><span data-i18n="listenTrack">Слушать</span></a>
           <span class="platforms" aria-label="Слушать Heartcore" data-i18n-aria="heartcoreAria">
             <a class="platform-link" data-service="spotify" href="https://open.spotify.com/search/Heartcore%20Solwoker%20Apostol%20Mrazb" target="_blank" rel="noopener noreferrer" aria-label="Spotify" title="Spotify" data-glitch-card data-glitch-shift="6" data-glitch-hover-only><span class="social-glitch" data-glitch-surface aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg></a>
             <a class="platform-link" data-service="apple" href="https://music.apple.com/us/search?term=Heartcore%20Solwoker%20Apostol%20Mrazb" target="_blank" rel="noopener noreferrer" aria-label="Apple Music" title="Apple Music" data-glitch-card data-glitch-shift="6" data-glitch-hover-only><span class="social-glitch" data-glitch-surface aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M23.994 6.124a9.23 9.23 0 00-.24-2.19c-.317-1.31-1.062-2.31-2.18-3.043a5.022 5.022 0 00-1.877-.726 10.496 10.496 0 00-1.564-.15c-.04-.003-.083-.01-.124-.013H5.986c-.152.01-.303.017-.455.026-.747.043-1.49.123-2.193.4-1.336.53-2.3 1.452-2.865 2.78-.192.448-.292.925-.363 1.408-.056.392-.088.785-.1 1.18 0 .032-.007.062-.01.093v12.223c.01.14.017.283.027.424.05.815.154 1.624.497 2.373.65 1.42 1.738 2.353 3.234 2.801.42.127.856.187 1.293.228.555.053 1.11.06 1.667.06h11.03a12.5 12.5 0 001.57-.1c.822-.106 1.596-.35 2.295-.81a5.046 5.046 0 001.88-2.207c.186-.42.293-.87.37-1.324.113-.675.138-1.358.137-2.04-.002-3.8 0-7.595-.003-11.393zm-6.423 3.99v5.712c0 .417-.058.827-.244 1.206-.29.59-.76.962-1.388 1.14-.35.1-.706.157-1.07.173-.95.045-1.773-.6-1.943-1.536a1.88 1.88 0 011.038-2.022c.323-.16.67-.25 1.018-.324.378-.082.758-.153 1.134-.24.274-.063.457-.23.51-.516a.904.904 0 00.02-.193c0-1.815 0-3.63-.002-5.443a.725.725 0 00-.026-.185c-.04-.15-.15-.243-.304-.234-.16.01-.318.035-.475.066-.76.15-1.52.303-2.28.456l-2.325.47-1.374.278c-.016.003-.032.01-.048.013-.277.077-.377.203-.39.49-.002.042 0 .086 0 .13-.002 2.602 0 5.204-.003 7.805 0 .42-.047.836-.215 1.227-.278.64-.77 1.04-1.434 1.233-.35.1-.71.16-1.075.172-.96.036-1.755-.6-1.92-1.544-.14-.812.23-1.685 1.154-2.075.357-.15.73-.232 1.108-.31.287-.06.575-.116.86-.177.383-.083.583-.323.6-.714v-.15c0-2.96 0-5.922.002-8.882 0-.123.013-.25.042-.37.07-.285.273-.448.546-.518.255-.066.515-.112.774-.165.733-.15 1.466-.296 2.2-.444l2.27-.46c.67-.134 1.34-.27 2.01-.403.22-.043.442-.088.663-.106.31-.025.523.17.554.482.008.073.012.148.012.223.002 1.91.002 3.822 0 5.732z"/></svg></a>
@@ -1165,7 +1179,8 @@
       <a class="footer-logo" href="#top" aria-label="Главная Solwoker" data-i18n-aria="homeAria" data-glitch-card data-glitch-shift="8"><span class="logo-mark" data-glitch-surface><img src="images/sol.svg" width="581" height="908" alt="" loading="lazy" /></span></a>
       <nav class="footer-nav" aria-label="Навигация в подвале" data-i18n-aria="footerNavAria">
         <a href="#socials" data-i18n="navSocials">Соцсети</a>
-        <a href="#music" data-i18n="navMusic">Музыка</a>
+        <a href="track/" data-i18n="navMusic">Треки</a>
+      <a href="artist/" data-i18n="navArtists">Артисты</a>
       </nav>
       <div class="footer-socials" role="group" aria-label="Соцсети" data-i18n-aria="socialsTitle">
         <a class="platform-link" data-platform="youtube" aria-label="Официальный YouTube-канал Solwoker" data-i18n-aria="youtubeAria" title="Официальный YouTube-канал Solwoker" href="https://www.youtube.com/@solwoker" target="_blank" rel="noopener noreferrer" data-glitch-card data-glitch-shift="6" data-glitch-hover-only><span class="social-glitch" data-glitch-surface aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
@@ -1195,7 +1210,8 @@
           homeAria: "Главная Solwoker",
           navAria: "Основная навигация",
           navSocials: "Соцсети",
-          navMusic: "Музыка",
+          navMusic: "Треки",
+          navArtists: "Артисты",
           footerNavAria: "Навигация в подвале",
           copyright: "© 2026 Solwoker. Все права защищены.",
           socialsTitle: "Соцсети",
@@ -1207,6 +1223,7 @@
           telegramTitle: "Telegram",
           musicTitle: "Музыка",
           soonTitle: "Скоро",
+          listenTrack: "Слушать",
           soonAria: "Скоро на площадках",
           distanceAria: "Слушать Distance Falling",
           heartcoreAria: "Слушать Heartcore"
@@ -1217,7 +1234,8 @@
           homeAria: "Solwoker home",
           navAria: "Primary navigation",
           navSocials: "Socials",
-          navMusic: "Music",
+          navMusic: "Tracks",
+          navArtists: "Artists",
           footerNavAria: "Footer navigation",
           copyright: "© 2026 Solwoker. All rights reserved.",
           socialsTitle: "Socials",
@@ -1229,6 +1247,7 @@
           telegramTitle: "Telegram Channel",
           musicTitle: "Music",
           soonTitle: "Soon",
+          listenTrack: "Listen",
           soonAria: "Coming soon to platforms",
           distanceAria: "Listen to Distance Falling",
           heartcoreAria: "Listen to Heartcore"
@@ -1467,7 +1486,7 @@
           const logoMark = document.querySelector(".logo-mark");
           if (logoMark) burst(logoMark, null, 7, 6);
           burst(heroTitle, word, 7, 18, schedule);
-        }, 4050);
+        }, 2900);
       }
 
       // Section titles: one burst the first time each title scrolls into view, then never again.
@@ -1496,12 +1515,12 @@
       });
       if (langSwitch) langSwitch.addEventListener("animationend", () => langSwitch.classList.remove("is-glitching"));
 
-      // Intro name on the black screen: a few bursts, the last one right before it fades out (CSS, ~1.65–2.1s).
+      // Intro name on the black screen: a few bursts, the last one right before it fades out (CSS, ~1.2–1.5s).
       const intro = document.querySelector(".intro");
       const introName = intro && intro.querySelector(".intro-name");
       if (introName) {
         const introWord = introName.querySelector("span");
-        [[500, 5, 16], [950, 4, 12], [1400, 8, 26]].forEach(([at, frames, shift]) => {
+        [[350, 5, 16], [680, 4, 12], [1000, 8, 26]].forEach(([at, frames, shift]) => {
           setTimeout(() => burst(introName, introWord, frames, shift), at);
         });
         // Scrolling is freed while the black is already mostly gone; the overlay itself stays until its fade ends.
@@ -1510,11 +1529,11 @@
           unlockScroll();
           intro.remove();
         };
-        setTimeout(unlockScroll, 2900);
+        setTimeout(unlockScroll, 2100);
         intro.addEventListener("animationend", (e) => {
           if (e.target === intro) removeIntro();
         });
-        setTimeout(removeIntro, 6000); // safety net if the animation event never fires
+        setTimeout(removeIntro, 4500); // safety net if the animation event never fires
       }
 
       const reveal = new IntersectionObserver((entries) => {

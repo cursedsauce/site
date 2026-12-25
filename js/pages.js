@@ -10,7 +10,8 @@ const CRAWLER = /Googlebot|Google-InspectionTool|bingbot|YandexBot|bot\/|crawler
     homeAria: "Solwoker home",
     navAria: "Primary navigation",
     navSocials: "Socials",
-    navMusic: "Music",
+    navMusic: "Tracks",
+    navArtists: "Artists",
     back: "Back",
     goHome: "Home",
     tracks: "Tracks",
@@ -18,7 +19,21 @@ const CRAWLER = /Googlebot|Google-InspectionTool|bingbot|YandexBot|bot\/|crawler
     dateDistanceFalling: "January 5, 2026",
     dateHeartcore: "February 14, 2025",
     lyricsSoon: "Soon",
+    partChorus: "Chorus",
+    partVerse1: "Verse 1",
+    partVerse2: "Verse 2",
     listen: "Listen on",
+    listenTrack: "Listen",
+    playAria: "Play or pause",
+    previousAria: "Previous track",
+    nextAria: "Next track",
+    repeatOff: "Repeat is off",
+    repeatList: "Repeat the list",
+    repeatOne: "Repeat the track",
+    playerAria: "Player",
+    playerToggleAria: "Lyrics on the full screen",
+    playerCloseAria: "Turn the player off",
+    seekAria: "Position in the track",
     socials: "Socials",
     about: "Enter text",
     aboutMrazb: "YouTube's top mrazb, according to the artist",
@@ -36,14 +51,20 @@ const CRAWLER = /Googlebot|Google-InspectionTool|bingbot|YandexBot|bot\/|crawler
   };
   const root = document.documentElement;
   const button = document.getElementById("lang-switch");
-  const texts = [...document.querySelectorAll("[data-i18n]")].map((el) => [el, el.textContent]);
   const labels = [...document.querySelectorAll("[data-i18n-aria]")].map((el) => [el, el.getAttribute("aria-label")]);
   const ruTitle = document.title;
+
+  function translate(lang) {
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      el.dataset.ru ??= el.textContent;
+      el.textContent = lang === "en" && en[el.dataset.i18n] != null ? en[el.dataset.i18n] : el.dataset.ru;
+    });
+  }
 
   function setLanguage(lang, persist) {
     root.lang = lang;
     document.title = lang === "en" && root.dataset.titleEn ? root.dataset.titleEn : ruTitle;
-    for (const [el, ru] of texts) el.textContent = lang === "en" && en[el.dataset.i18n] != null ? en[el.dataset.i18n] : ru;
+    translate(lang);
     for (const [el, ru] of labels) el.setAttribute("aria-label", lang === "en" && en[el.dataset.i18nAria] != null ? en[el.dataset.i18nAria] : ru);
     if (button) {
       button.dataset.lang = lang;
@@ -68,6 +89,8 @@ const CRAWLER = /Googlebot|Google-InspectionTool|bingbot|YandexBot|bot\/|crawler
   setLanguage(requested === "en" || requested === "ru"
     ? requested
     : (saved === "en" || saved === "ru" ? saved : deviceLang), false);
+
+  document.addEventListener("textsadded", () => translate(root.lang)); // the player adds the lyrics of its track
 
   if (button) {
     button.addEventListener("click", () => {
@@ -213,7 +236,7 @@ document.querySelectorAll("a.back").forEach((link) => {
       burst(entry.target, entry.target, 7, 16);
     }
   }, { threshold: 0.6 });
-  document.querySelectorAll("h2").forEach((h2) => titleReveal.observe(h2));
+  document.querySelectorAll("h2, .page-title").forEach((h2) => titleReveal.observe(h2));
 
   // Language switch: texts in view decode into the new language.
   document.addEventListener("langchange", () => {

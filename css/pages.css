@@ -321,7 +321,9 @@ main {
 .glitch-title::before,
 .glitch-title::after,
 h2::before,
-h2::after {
+.page-title::before,
+h2::after,
+.page-title::after {
   content: attr(data-text);
   position: absolute;
   inset: 0;
@@ -330,6 +332,7 @@ h2::after {
 
 .glitch-title::before,
 h2::before,
+.page-title::before,
 .logo-mark::before,
 .release-cover::before,
 .social-glitch::before {
@@ -340,6 +343,7 @@ h2::before,
 
 .glitch-title::after,
 h2::after,
+.page-title::after,
 .logo-mark::after,
 .release-cover::after,
 .social-glitch::after {
@@ -349,7 +353,9 @@ h2::after,
   mix-blend-mode: difference;
 }
 
-h2 {
+/* .page-title: the h1 of the "Tracks" and "Artists" pages looks like a section title */
+h2,
+.page-title {
   position: relative;
   margin: 0 0 clamp(1.8rem, 4vw, 3.6rem); /* as .section-head on the main page */
   font-size: clamp(2.2rem, 6vw, 5.8rem);
@@ -366,6 +372,7 @@ h2 {
 /* Artist profile card: the main page's hero scene (stars, nebula, the name behind the character, rocks)
    on top, then the round avatar, overlapping the scene, and the about text on the dark panel */
 .nav-row + .profile { margin-top: 1.5rem; }
+.nav-row + .page-title { margin-top: clamp(1.8rem, 4vw, 3.6rem); }
 
 .profile { background: rgba(255,255,255,.045); }
 
@@ -615,6 +622,315 @@ h2 {
 /* The cover keeps its square; with a long title the details column may run a bit taller */
 .track .release-cover { align-self: start; }
 
+/* Player. The whole cover is the button; the icon stands in the middle of it, over a soft shade:
+   without the shade a white icon is lost on the glowing Heartcore figure */
+.cover-play {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: radial-gradient(circle, rgba(0,0,0,.6), rgba(0,0,0,.15) 60%);
+  color: #fff;
+  cursor: pointer;
+}
+
+.cover-play:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.6);
+}
+
+.cover-play:active svg,
+.player-button:active { transform: scale(.97); }
+
+.cover-play svg {
+  width: 6rem;
+  height: auto;
+  fill: currentColor;
+  transition: transform .16s cubic-bezier(.23,1,.32,1);
+}
+
+.player-button svg {
+  display: block;
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: currentColor;
+}
+
+.icon-pause,
+.is-playing .icon-play { display: none !important; }
+.is-playing .icon-pause { display: block !important; }
+
+/* Closed: a bar at the bottom. Open: the whole screen over the blurred cover, lyrics above a small player */
+.player {
+  position: fixed;
+  z-index: 10;
+  inset: auto 0 0;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  background: #000;
+}
+
+.player[hidden] { display: none; }
+
+.player-backdrop {
+  position: absolute;
+  z-index: -1;
+  inset: -5rem;
+  background: center / cover;
+  filter: blur(40px) brightness(.4);
+}
+
+.player.is-open {
+  height: 100vh;
+  height: 100dvh;
+}
+
+.player:not(.is-open) .player-lyrics { display: none; }
+
+.player.is-open .player-lyrics { animation: player-in .32s cubic-bezier(.23,1,.32,1); }
+
+@keyframes player-in {
+  from { opacity: 0; transform: translateY(1.5rem); }
+}
+
+html.player-open { overflow: hidden; }
+html { --bar: 0px; }
+html.has-player { --bar: calc(4.5rem + env(safe-area-inset-bottom)); }
+html.has-player body { padding-bottom: var(--bar); } /* the footer stays above the bar */
+
+/* The site's other pages while the music plays: they open here, above the bar */
+.page-frame {
+  position: fixed;
+  z-index: 9;
+  inset: 0;
+  width: 100%;
+  height: calc(100vh - var(--bar));
+  height: calc(100dvh - var(--bar));
+  border: 0;
+  background: #000;
+}
+
+/* Not display: none: while a page loads here, its scripts measure the layout (the hero parallax loses the figure's scale) */
+.page-frame[hidden] { display: block; visibility: hidden; }
+html.page-framed { overflow: hidden; }
+
+.player-lyrics {
+  position: relative;
+  box-sizing: border-box;
+  width: min(100%, 78rem);
+  margin: 0 auto;
+  padding: 12vh var(--pad) 50vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y pinch-zoom; /* sideways swipes change the track */
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 4rem, #000 calc(100% - 6rem), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 4rem, #000 calc(100% - 6rem), transparent);
+}
+
+.player-lyrics::-webkit-scrollbar { display: none; }
+
+.player-part {
+  margin: 2.5rem 0 .5rem;
+  color: var(--muted);
+  font: 400 .75rem/1.5 var(--gray-sans);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.player-line {
+  display: block;
+  width: 100%;
+  padding: .45rem 0;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font: 800 clamp(1.5rem, 3.2vw, 2.6rem)/1.2 var(--sans);
+  text-align: left;
+  text-wrap: balance;
+  cursor: pointer;
+  opacity: .35;
+  transform: scale(.96);
+  transform-origin: left center;
+  transition: opacity .32s cubic-bezier(.23,1,.32,1), transform .32s cubic-bezier(.23,1,.32,1);
+}
+
+.player-line.is-past { opacity: .55; }
+
+.player-line.is-active {
+  opacity: 1;
+  transform: none;
+}
+
+.player-line:focus-visible {
+  opacity: 1;
+  outline: none;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.6);
+}
+
+.player-bar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 15rem) auto minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: .5rem .75rem;
+  box-sizing: border-box;
+  width: min(100%, 78rem);
+  margin: 0 auto;
+  padding: .75rem var(--pad) calc(.75rem + env(safe-area-inset-bottom));
+}
+
+/* The track: cover, title, artists; a link to the track's page (the arrow opens the lyrics) */
+.player-info {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  min-width: 0;
+  overflow: hidden; /* the changing track slides inside its own place */
+  touch-action: pan-y pinch-zoom;
+  color: var(--fg);
+}
+
+.player-info:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.6);
+}
+
+.player-cover {
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  object-fit: cover;
+}
+
+.player-names { min-width: 0; }
+
+.player-title,
+.player-artist {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+}
+
+.player-title { font: 900 1.05rem/1.1 var(--sans); letter-spacing: .02em; }
+
+.player-artist {
+  margin-top: .3rem;
+  color: var(--muted);
+  font: 400 .75rem/1.2 var(--gray-sans);
+  letter-spacing: .1em;
+}
+
+.player-button {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  border: 0;
+  background: rgba(255,255,255,.08);
+  color: var(--fg);
+  cursor: pointer;
+  transition: background .16s cubic-bezier(.23,1,.32,1), color .16s cubic-bezier(.23,1,.32,1), transform .16s cubic-bezier(.23,1,.32,1);
+}
+
+.player-button:hover,
+.player-button:focus-visible {
+  background: #fff;
+  color: #000;
+  outline: none;
+}
+
+/* repeat: off, the list, the track (with a "1"). White while it is on; the hover stays grey, so that "off" is seen at once */
+.player-repeat:hover { background: rgba(255,255,255,.18); color: var(--fg); }
+.player-repeat:focus-visible { background: rgba(255,255,255,.18); color: var(--fg); box-shadow: 0 0 0 1px rgba(255,255,255,.6); }
+.player-repeat:not([data-mode="off"]) { background: #fff; color: #000; }
+.player-repeat:not([data-mode="one"]) .repeat-one,
+.player-repeat[data-mode="off"] .repeat-name:not([data-for="off"]),
+.player-repeat[data-mode="list"] .repeat-name:not([data-for="list"]),
+.player-repeat[data-mode="one"] .repeat-name:not([data-for="one"]) { display: none; }
+.repeat-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* for screen readers */
+
+.player:not(.is-open) .player-controls > :not(.player-play) { display: none; }
+
+/* Open: a small player under the lyrics. The track, the time line, four equal buttons from edge to edge */
+.is-open .player-bar {
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: .25rem .5rem;
+  width: min(100%, 32rem);
+}
+.is-open .player-info { grid-area: 1 / 1 / auto / 3; }
+.is-open .player-toggle { grid-area: 1 / 3; }
+.is-open .player-close { grid-area: 1 / 4; }
+.is-open .player-now { grid-area: 2 / 1; }
+.is-open .player-seek { grid-area: 2 / 2 / auto / 4; width: calc(100% + .8rem); } /* the time is .8rem narrower than the button above it: equal gaps on both sides */
+.is-open .player-total { grid-area: 2 / 4; justify-self: end; text-align: right; letter-spacing: 0; }
+.is-open .player-controls {
+  grid-area: 3 / 1 / auto / -1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: .5rem;
+}
+.is-open .player-controls .player-button { width: 100%; }
+
+/* the arrow points up on the bar and down on the open player */
+.is-open .player-toggle svg { transform: rotate(180deg); }
+
+.player-time {
+  min-width: 2.2rem;
+  color: var(--muted);
+  font: 400 .75rem/1 var(--gray-sans);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .05em;
+}
+
+.player-seek {
+  --done: 0%;
+  appearance: none;
+  width: 100%;
+  height: 2.75rem; /* tap area; the line itself is thin */
+  margin: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.player-seek::-webkit-slider-runnable-track {
+  height: 4px;
+  background: linear-gradient(to right, #fff var(--done), rgba(255,255,255,.28) var(--done));
+}
+
+.player-seek::-moz-range-track {
+  height: 4px;
+  background: linear-gradient(to right, #fff var(--done), rgba(255,255,255,.28) var(--done));
+}
+
+.player-seek::-webkit-slider-thumb {
+  appearance: none;
+  width: 6px;
+  height: 16px;
+  margin-top: -6px;
+  background: #fff;
+}
+
+.player-seek::-moz-range-thumb {
+  width: 6px;
+  height: 16px;
+  border: 0;
+  border-radius: 0;
+  background: #fff;
+}
+
+.player-seek:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.6);
+}
+
 /* Lyrics: one column per part (singer, chorus, verse), so every column starts with its name on the same line */
 .lyrics {
   display: grid;
@@ -701,6 +1017,44 @@ h2 {
 
 .tile:hover .tile-handle,
 .tile:focus-visible .tile-handle { color: rgba(0,0,0,.6); }
+
+/* Artists: the platform tiles with a round avatar */
+.artist-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .5rem;
+}
+
+.artist-tile {
+  grid-template-rows: 1fr auto;
+  gap: 1.25rem;
+}
+
+.artist-avatar {
+  display: grid;
+  place-items: center;
+  width: 5.5rem;
+  height: 5.5rem;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #000;
+  color: #fff;
+  font: 900 2.4rem/1 var(--sans);
+  text-transform: uppercase;
+}
+
+.artist-tile-name {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+}
+
+.artist-tile .verified {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  fill: currentColor;
+}
 
 .social-glitch {
   position: absolute;
@@ -946,6 +1300,15 @@ h2 {
   transition: background .16s cubic-bezier(.23,1,.32,1), color .16s cubic-bezier(.23,1,.32,1), transform .16s cubic-bezier(.23,1,.32,1);
 }
 
+/* Phones: one "Listen" button to the track page instead of the platform icons */
+.release .release-listen {
+  display: none;
+  flex: none;
+  margin-top: auto;
+  font: 900 clamp(1.05rem, 1.6vw, 1.5rem)/1 var(--sans); /* as the names on the social tiles */
+  letter-spacing: .02em;
+}
+
 .platform-link:hover,
 .platform-link:focus-visible {
   background: #fff;
@@ -974,8 +1337,30 @@ h2 {
   .logo-mark img { height: 1.75rem; }
 }
 
-/* Phones: one release per row, cover on the left and details on the right, as on the main page */
+/* Phones */
 @media (max-width: 600px) {
+  /* the icon stays a multiple of its 24px grid, so the two bars of "pause" are equally sharp */
+  .cover-play svg { width: 4.5rem; }
+
+  /* player: the track and the buttons in one row */
+  .player-bar { grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 0 .5rem; }
+  .player-controls { grid-area: 1 / 1; }
+  .player-info { grid-area: 1 / 2; gap: .5rem; }
+  .player-toggle { grid-area: 1 / 3; }
+  .player-close { grid-area: 1 / 4; }
+  .player-title { font-size: 1rem; }
+
+  /* closed: title, artists and the line one under another, between the cover and the arrow; no room for the time */
+  .player:not(.is-open) .player-time { display: none; }
+  .player:not(.is-open) .player-names { align-self: start; }
+  .player:not(.is-open) .player-title { line-height: 1; }
+  .player:not(.is-open) .player-artist { margin-top: .2rem; font-size: .68rem; line-height: 1; }
+  .player:not(.is-open) .player-seek { grid-area: 1 / 2; align-self: end; justify-self: end; width: calc(100% - 3.5rem); height: 1.5rem; margin-bottom: -.4rem; }
+
+  .artist-tiles { grid-template-columns: 1fr; }
+  .artist-tile { min-height: 0; padding: 1rem; grid-template: auto / auto 1fr; align-items: center; gap: 1rem; }
+  .artist-avatar { width: 4rem; height: 4rem; font-size: 1.8rem; }
+
   /* the track and artist cards run edge to edge, no black side margins */
   .track,
   .profile { margin-inline: calc(-1 * var(--pad)); }
@@ -987,25 +1372,30 @@ h2 {
   .profile-body { flex-direction: column; gap: .75rem; }
   .profile-info { padding-top: 0; }
 
-  /* the release card of the wider screens, two per row; the buttons go 2×2 to stay 2.75rem+ wide */
+  /* the release card of the wider screens, two per row */
   .releases { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 1rem; }
   .release .release-title { font-size: clamp(1rem, 5vw, 1.5rem); }
-  .release .platforms { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .release .platforms { display: none; }
+  .release .release-listen { display: flex; }
 
-  /* track card: its blur starts at the very top, under the header; only the cover shrinks to make the card fit */
+  /* track card: its blur starts at the very top, under the header; the cover is 3/4 of the screen wide, larger on tall screens */
   .header { position: relative; z-index: 1; }
   .track { margin-top: -8.9rem; /* header 4.4rem + main's top padding 1.5rem + "Back" 3rem */ padding-top: 10.4rem; }
   /* at least the whole screen, also once the browser bar hides: no black strip under the card */
   .track { min-height: 100lvh; align-content: start; }
-  .track .release-cover { justify-self: center; width: min(100%, max(8.5rem, 100svh - 39rem)); }
+  .track .release-cover { justify-self: center; width: min(100%, max(75vw, 100svh - 39rem)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .player.is-open .player-lyrics { animation: none; }
   .tile,
   .platform-link,
   .release-artists a,
   .artists a,
   .lyrics-part a,
+  .cover-play svg,
+  .player-button,
+  .player-line,
   .footer-nav a::after,
   .header-center a::after,
   .snap-link::after { transition: none; }
