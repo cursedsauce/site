@@ -1251,16 +1251,21 @@ html.is-resuming body > :not(.page-frame, .player) { visibility: hidden; }
 /* Release cards, like the music section of the main page */
 .releases {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 17rem));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 19rem));
   gap: clamp(1.5rem, 3vw, 2.5rem);
 }
 
 /* Release card, exactly as on the main page: cover, title, artists and year, platform icons */
 .release {
+  --inset: 1rem;
   min-width: 0;
   display: flex;
   flex-direction: column;
+  padding-bottom: var(--inset);
+  background: rgba(255,255,255,.045); /* the dark panel of the tiles; the cover fills its top from edge to edge */
 }
+
+.release > :not(.release-cover) { margin-inline: var(--inset); }
 
 .release-title {
   margin: 1rem 0 0;
@@ -1468,6 +1473,7 @@ html.is-resuming body > :not(.page-frame, .player) { visibility: hidden; }
   justify-content: space-between;
   gap: .5rem;
   padding-inline: 1rem;
+  background: rgba(255,255,255,.08); /* lighter than the card's panel */
   font: 500 .85rem/1 var(--gray-sans); /* as "Back" and "Home" */
   letter-spacing: .1em;
 }
@@ -1475,7 +1481,9 @@ html.is-resuming body > :not(.page-frame, .player) { visibility: hidden; }
 .release .release-listen svg { width: auto; height: .7rem; }
 
 .platform-link:hover,
-.platform-link:focus-visible {
+.platform-link:focus-visible,
+.release .release-listen:hover,
+.release .release-listen:focus-visible {
   background: #fff;
   color: #000;
   outline: none;
@@ -1535,7 +1543,9 @@ html.is-resuming body > :not(.page-frame, .player) { visibility: hidden; }
   .profile-info { padding-top: 0; }
 
   /* the release card of the wider screens, two per row */
-  .releases { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 1rem; }
+  .releases { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  .release { --inset: .6rem; }
+  .release .release-listen { padding-inline: .75rem; }
   .release .release-title { font-size: clamp(1rem, 5vw, 1.5rem); }
 
   /* track card: its blur starts at the very top, under the header; the cover is 3/4 of the screen wide, larger on tall screens */
