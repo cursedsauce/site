@@ -14,6 +14,7 @@
   const now = player.querySelector(".player-now");
   const total = player.querySelector(".player-total");
   const view = player.querySelector(".player-lyrics");
+  const stage = player.querySelector(".player-stage"); // wide screens: the cover, the record and the names beside the lyrics
   const sheet = view.appendChild(document.createElement("div")); // the text, it glides inside the scrolled view
   sheet.className = "player-sheet";
   const count = document.createElement("p"); // 3, 2, 1 before the first line
@@ -85,6 +86,13 @@
       }
       sheet.append(el);
     });
+    if (!lines.length) {
+      const soon = document.createElement("p");
+      soon.className = "player-soon";
+      soon.dataset.i18n = "playerSoon";
+      soon.textContent = "Текст скоро";
+      sheet.append(soon);
+    }
     document.dispatchEvent(new CustomEvent("textsadded"));
     view.scrollTop = 0;
   }
@@ -92,11 +100,12 @@
   // The scroll that puts the line in the middle of the view
   const centered = ({ el }) => sheet.offsetTop + el.offsetTop + (el.offsetHeight - view.clientHeight) / 2;
 
-  // Before the first line it is the countdown that stays in the middle
+  // What stays in the middle before the first line: the countdown, or the note that there are no lyrics yet
+  const resting = () => ({ el: lines.length ? count : sheet.lastElementChild });
+
   function center(smooth, opening = false) {
     if (!(isOpen() || opening) || Date.now() < manualUntil) return;
-    const line = lines[active] || (lines.length && { el: count });
-    if (!line) return;
+    const line = lines[active] || resting();
     const before = view.scrollTop;
     view.scrollTop = centered(line);
     const way = view.scrollTop - before;
@@ -180,6 +189,10 @@
     player.querySelector(".player-cover").src = cover;
     player.querySelector(".player-title").textContent = title;
     player.querySelector(".player-artist").textContent = artist;
+    stage.querySelector(".stage-cover").src = cover;
+    stage.querySelector(".stage-disc").style.setProperty("--label", `url(${cover})`);
+    stage.querySelector(".stage-title").textContent = title;
+    stage.querySelector(".stage-artist").textContent = artist;
     buildLyrics(doc);
     if ("mediaSession" in navigator) {
       navigator.mediaSession.metadata = new MediaMetadata({
@@ -197,6 +210,10 @@
   // The bar rises into the full screen (or back): the sheet slides, its parts travel between their two places
   // easing is "linear" when the finger leads. Returns the way of the sheet, px
   function animateOpen(open, easing = EASE) {
+    // the pressed button is still growing back (CSS): with that it would lag behind the sheet and fall from above
+    movable.forEach((el) => el.getAnimations().forEach((animation) => {
+      if (animation.transitionProperty === "transform") animation.cancel();
+    }));
     const scroll = view.scrollTop;
     const measure = (on) => {
       player.classList.toggle("is-open", on);
@@ -220,8 +237,8 @@
     // the lyrics show only near the open end: the moving bar must not cross them
     const hidden = { opacity: 0 };
     const shown = { opacity: 1 };
-    morph.push(view.animate(open ? [hidden, { ...hidden, offset: 0.6 }, shown] : [shown, { ...hidden, offset: 0.4 }, hidden],
-      { duration: open ? OPENING : CLOSING, easing, fill: "both" }));
+    [view, stage].forEach((el) => morph.push(el.animate(open ? [hidden, { ...hidden, offset: 0.6 }, shown] : [shown, { ...hidden, offset: 0.4 }, hidden],
+      { duration: open ? OPENING : CLOSING, easing, fill: "both" })));
     run(toggle.firstElementChild, { transform: "rotate(0deg)" }, { transform: "rotate(180deg)" });
 
     const info = part("info");
@@ -326,7 +343,7 @@
 
   // The cover, the names and the lyrics move sideways. Plain styles, not element.animate(): on a phone
   // a replaced animation may leave its layer transparent, and the new track plays unseen
-  const sliding = [player.querySelector(".player-cover"), player.querySelector(".player-names"), view];
+  const sliding = [player.querySelector(".player-cover"), player.querySelector(".player-names"), view, stage];
   const HERE = { x: 0, opacity: 1 };
   const AWAY = 48; // px
   const dragged = (x) => ({ x, opacity: 1 - Math.min(Math.abs(x) / 300, 0.6) });
@@ -396,11 +413,35 @@
   }
 
   playButton.addEventListener("click", () => (audio.paused ? play() : audio.pause()));
-  player.querySelector(".player-previous").addEventListener("click", () => {
+  const goBack = () => {
     if (audio.currentTime > RESTART_AFTER) audio.currentTime = 0;
     else change(neighbours.previous, -1);
-  });
-  player.querySelector(".player-next").addEventListener("click", () => change(neighbours.next, 1));
+  };
+  const goNext = () => change(neighbours.next, 1);
+  player.querySelector(".player-previous").addEventListener("click", goBack);
+  player.querySelector(".player-next").addEventListener("click", goNext);
+
+  // Headphones, speakers, a car, the lock screen and keyboard media keys press the same buttons.
+  // No seekbackward and seekforward: an iPhone would show them instead of the track buttons
+  if ("mediaSession" in navigator) {
+    const actions = {
+      play,
+      pause: () => audio.pause(),
+      previoustrack: goBack,
+      nexttrack: goNext,
+      seekto: ({ seekTime }) => { audio.currentTime = seekTime; }
+    };
+    for (const [action, handler] of Object.entries(actions)) {
+      try { navigator.mediaSession.setActionHandler(action, handler); } catch (error) { /* an older browser does not know this action */ }
+    }
+    // The time line on the lock screen
+    const tellPosition = () => {
+      if (navigator.mediaSession.setPositionState && Number.isFinite(audio.duration)) {
+        navigator.mediaSession.setPositionState({ duration: audio.duration, position: Math.min(audio.currentTime, audio.duration), playbackRate: 1 });
+      }
+    };
+    ["loadedmetadata", "play", "pause", "seeked"].forEach((type) => audio.addEventListener(type, tellPosition));
+  }
   repeat.addEventListener("click", () => {
     const mode = REPEAT[(REPEAT.indexOf(repeat.dataset.mode) + 1) % REPEAT.length];
     repeat.dataset.mode = mode;
@@ -534,7 +575,7 @@
   [view, part("bar")].forEach((area) => {
     area.addEventListener("touchstart", (event) => {
       const { clientX, clientY } = event.touches[0];
-      const allowed = area !== view || view.scrollTop <= (lines.length ? centered({ el: count }) + 1 : 0) || clientY < TOP_EDGE;
+      const allowed = area !== view || view.scrollTop <= centered(resting()) + 1 || clientY < TOP_EDGE;
       if (event.touches.length > 1 || morph.length || !allowed || event.target === seek) return;
       pull = { x: clientX, y: clientY, start: event.timeStamp, distance: 0, way: 0, opening: !isOpen() };
     }, { passive: true });

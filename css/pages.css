@@ -6,7 +6,7 @@
   --dim: rgba(255,255,255,.55);
   --pad: clamp(1rem, 2vw, 2rem);
   --sans: "Inter", Arial, Helvetica, sans-serif;
-  --gray-sans: "Google Sans Flex", "Google Sans", Arial, Helvetica, sans-serif;
+  --gray-sans: "Google Sans", Arial, Helvetica, sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -402,8 +402,8 @@ h2,
    above the dark fade at the bottom of the scene */
 .scene-figure-solwoker { scale: .8; transform-origin: 50% 25%; }
 
-/* Avoke stands between the rocks and a nearer ridge, which hides where the photo ends (at the shins) */
-.scene-figure-avoke { scale: .86; transform-origin: 50% 100%; translate: 0 -3%; } /* raised so only the cut edge is hidden */
+/* Avoke stands between the rocks and a nearer ridge, which hides him from the waist down */
+.scene-figure-avoke { scale: 1.05; transform-origin: 50% 100%; translate: 0 25%; }
 
 /* The nearer ridge: the same rocks, mirrored and lowered, with a soft shadow on the legs behind it */
 .scene-ridge {
@@ -458,6 +458,24 @@ h2,
 }
 
 .profile-body .about { margin-top: .6rem; }
+
+/* The old nickname, right after the verified badge: the panel of the artist names, but grey, for it is not a button */
+.name-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem .75rem;
+}
+
+.formerly {
+  margin: 0;
+  padding: .21rem .4rem .09rem; /* capitals sit high in their line: this puts them in the middle */
+  background: rgba(255,255,255,.08);
+  color: var(--muted);
+  font: 400 .62rem/1.5 var(--gray-sans);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
 
 /* The only round shape on the site: avatars (a circle reads as "a person") */
 .avatar {
@@ -685,7 +703,8 @@ h2,
 .player-backdrop { transition: opacity 1.65s cubic-bezier(.45, 0, .25, 1); }
 .is-intro > .player-bar,
 .is-intro > .player-backdrop,
-.is-intro > .player-lyrics { opacity: 0; transition: none; }
+.is-intro > .player-lyrics,
+.is-intro > .player-stage { opacity: 0; transition: none; }
 
 .player-backdrop {
   position: absolute;
@@ -745,6 +764,106 @@ html.is-resuming body > :not(.page-frame, .player) { visibility: hidden; }
 /* The first and the last line reach the middle too. Not a padding of the view: it would not let the view shrink above the bar */
 .player-sheet { position: relative; padding: 50vh 0; }
 
+/* Wide screens: the cover, the record and the names to the right of the lyrics */
+.player-stage { display: none; }
+
+@media (min-width: 1024px) and (min-height: 32rem) {
+  .is-open .player-lyrics,
+  .is-open .player-stage { grid-area: 1 / 1; }
+  .is-open .player-bar { grid-row: 2; }
+  .player-sheet { padding-right: 46%; }
+
+  .is-open .player-stage {
+    --stage: min(42%, 62vh);
+    display: grid;
+    grid-template-columns: var(--stage);
+    justify-content: end;
+    align-content: center;
+    box-sizing: border-box;
+    width: min(100%, 78rem);
+    margin: 0 auto;
+    padding: 0 var(--pad);
+    pointer-events: none; /* the wheel scrolls the lyrics here too */
+  }
+}
+
+.stage-art {
+  position: relative;
+  width: 75%; /* the rest is for the record */
+  aspect-ratio: 1;
+}
+
+.stage-cover {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  box-shadow: 0 0 2rem rgba(0,0,0,.5);
+}
+
+/* While the music plays the record is out and turns, on pause it stops and goes back under the cover */
+.stage-record {
+  position: absolute;
+  inset: 3%;
+  transform: translateX(10%);
+  transition: transform .9s cubic-bezier(.4,0,.1,1);
+  animation: record-out .9s cubic-bezier(.4,0,.1,1) backwards;
+}
+
+.player:has(.player-play.is-playing) .stage-record { transform: translateX(38.6%); }
+
+@keyframes record-out { from { transform: none; } }
+
+/* The light stays in place while the disc turns under it */
+.stage-record::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 20deg, transparent, rgba(255,255,255,.16) 12%, transparent 24% 50%, rgba(255,255,255,.16) 62%, transparent 74%);
+}
+
+.stage-disc {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle closest-side, #0a0a0a 0 1.2%, #1b1b1b 1.8%, #0a0a0a 2.4%);
+  box-shadow: 0 0 0 1px rgba(255,255,255,.14);
+  animation: record-turn 4s linear infinite paused;
+}
+
+.player:has(.player-play.is-playing) .stage-disc { animation-play-state: running; }
+
+@keyframes record-turn { to { transform: rotate(1turn); } }
+
+/* The label is the cover, with the hole in the middle */
+.stage-disc::after {
+  content: "";
+  position: absolute;
+  inset: 31%;
+  border-radius: 50%;
+  background: radial-gradient(circle closest-side, #000 9%, transparent 11%), var(--label) center / cover;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.14);
+}
+
+.stage-title {
+  margin: 1.75rem 0 0;
+  color: var(--fg);
+  font: 900 clamp(1.6rem, 2.6vw, 2.4rem)/1.05 var(--sans);
+  letter-spacing: .02em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.stage-artist {
+  margin: .6rem 0 0;
+  color: var(--muted);
+  font: 400 .85rem/1.5 var(--gray-sans);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
 /* 3, 2, 1 before the first line: keeps its place when it is not seen, so that nothing jumps */
 .player-count {
   height: 1em;
@@ -757,6 +876,14 @@ html.is-resuming body > :not(.page-frame, .player) { visibility: hidden; }
 }
 
 .player-count.is-on { opacity: 1; }
+
+/* No lyrics yet */
+.player-soon {
+  margin: 0;
+  color: var(--muted);
+  font: 400 1rem/1.75 var(--gray-sans);
+  text-align: center;
+}
 
 .player-part {
   margin: 2.5rem 0 .5rem;
@@ -890,25 +1017,30 @@ html.is-resuming body > :not(.page-frame, .player) { visibility: hidden; }
 
 .player:not(.is-open) .player-controls > :not(.player-play) { display: none; }
 
-/* Open: a small player under the lyrics. The track, the time line, four equal buttons from edge to edge */
-.is-open .player-bar {
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
-  gap: .25rem .5rem;
-  width: min(100%, 32rem);
+/* Open: the same row, with all four buttons */
+.is-open .player-controls { display: flex; gap: .5rem; }
+
+/* Open, where the row does not fit: a small player under the lyrics. The track, the time line, four equal buttons from edge to edge */
+@media (max-width: 1023px) {
+  .is-open .player-bar {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    gap: .25rem .5rem;
+    width: min(100%, 32rem);
+  }
+  .is-open .player-info { grid-area: 1 / 1 / auto / 3; }
+  .is-open .player-toggle { grid-area: 1 / 3; }
+  .is-open .player-close { grid-area: 1 / 4; }
+  .is-open .player-now { grid-area: 2 / 1; }
+  .is-open .player-seek { grid-area: 2 / 2 / auto / 4; width: calc(100% + .8rem); } /* the time is .8rem narrower than the button above it: equal gaps on both sides */
+  .is-open .player-total { grid-area: 2 / 4; justify-self: end; text-align: right; letter-spacing: 0; }
+  .is-open .player-controls {
+    grid-area: 3 / 1 / auto / -1;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: .5rem;
+  }
+  .is-open .player-controls .player-button { width: 100%; }
 }
-.is-open .player-info { grid-area: 1 / 1 / auto / 3; }
-.is-open .player-toggle { grid-area: 1 / 3; }
-.is-open .player-close { grid-area: 1 / 4; }
-.is-open .player-now { grid-area: 2 / 1; }
-.is-open .player-seek { grid-area: 2 / 2 / auto / 4; width: calc(100% + .8rem); } /* the time is .8rem narrower than the button above it: equal gaps on both sides */
-.is-open .player-total { grid-area: 2 / 4; justify-self: end; text-align: right; letter-spacing: 0; }
-.is-open .player-controls {
-  grid-area: 3 / 1 / auto / -1;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: .5rem;
-}
-.is-open .player-controls .player-button { width: 100%; }
 
 /* the arrow points up on the bar and down on the open player */
 .is-open .player-toggle svg { transform: rotate(180deg); }
@@ -1024,6 +1156,9 @@ html.is-resuming body > :not(.page-frame, .player) { visibility: hidden; }
 }
 
 .tile:active { transform: scale(.97); }
+
+/* The only tile takes the whole row */
+.tile:only-child { grid-column: 1 / -1; }
 
 .tile-icon {
   width: 2rem;
@@ -1186,13 +1321,6 @@ html.is-resuming body > :not(.page-frame, .player) { visibility: hidden; }
   text-transform: uppercase;
 }
 
-.release .platforms {
-  margin-top: auto;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: .45rem;
-}
-
 .release .platform-link {
   justify-content: center;
   min-height: 3rem;
@@ -1331,9 +1459,9 @@ html.is-resuming body > :not(.page-frame, .player) { visibility: hidden; }
   transition: background .16s cubic-bezier(.23,1,.32,1), color .16s cubic-bezier(.23,1,.32,1), transform .16s cubic-bezier(.23,1,.32,1);
 }
 
-/* Phones: one "Listen" button to the track page instead of the platform icons */
+/* One "Listen" button to the track page: the platforms are there */
 .release .release-listen {
-  display: none;
+  display: flex;
   flex: none;
   margin-top: auto;
   justify-content: center;
@@ -1343,7 +1471,7 @@ html.is-resuming body > :not(.page-frame, .player) { visibility: hidden; }
   letter-spacing: .02em;
 }
 
-.release .release-listen svg { width: auto; height: 1rem; }
+.release .release-listen svg { width: auto; height: .8rem; }
 
 .platform-link:hover,
 .platform-link:focus-visible {
@@ -1363,10 +1491,9 @@ html.is-resuming body > :not(.page-frame, .player) { visibility: hidden; }
 
 @media (max-width: 780px) {
   .scene-name { font-size: min(clamp(2.8rem, 13vw, 5.4rem), 11vw); } /* the main page's hero size, kept inside the screen */
-  .profile-title { top: 9%; } /* above the character: on a narrow scene it would cover the whole name */
   .track { grid-template-columns: 1fr; }
   /* Header: same compact layout as the main page */
-  .header { grid-template-columns: auto 1fr auto; column-gap: .75rem; }
+  .header { grid-template-columns: auto 1fr auto; column-gap: .75rem; height: calc(1.9rem + 2 * var(--pad)); margin-bottom: calc(-1 * var(--pad)); } /* the RU/EN block is as far from the top as from the side, "Back" follows it at the usual distance */
   .lang-switch { grid-template-columns: repeat(2, 2.1rem); margin-left: .25rem; }
   .header-center { justify-self: end; gap: 0; font-size: .68rem; }
   .header-center a { padding-inline: .5rem; }
@@ -1401,22 +1528,18 @@ html.is-resuming body > :not(.page-frame, .player) { visibility: hidden; }
   .track,
   .profile { margin-inline: calc(-1 * var(--pad)); }
 
-  /* taller than 16:9 on phones, so the character keeps its size; the avatar goes above the text */
-  .profile-scene { aspect-ratio: auto; height: clamp(16rem, 78vw, 22rem); }
-  /* the narrow scene is short: a smaller Avoke keeps his hood clear of the name above him */
-  .scene-figure-avoke { scale: .66; }
+  /* the scene is the desktop one, only smaller: the name takes the same share of its width; the avatar goes above the text */
+  .scene-name { font-size: 13.4vw; }
   .profile-body { flex-direction: column; gap: .75rem; }
   .profile-info { padding-top: 0; }
 
   /* the release card of the wider screens, two per row */
   .releases { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 1rem; }
   .release .release-title { font-size: clamp(1rem, 5vw, 1.5rem); }
-  .release .platforms { display: none; }
-  .release .release-listen { display: flex; }
 
   /* track card: its blur starts at the very top, under the header; the cover is 3/4 of the screen wide, larger on tall screens */
   .header { position: relative; z-index: 1; }
-  .track { margin-top: -8.9rem; /* header 4.4rem + main's top padding 1.5rem + "Back" 3rem */ padding-top: 10.4rem; }
+  .track { margin-top: -7.4rem; /* header 2.9rem + main's top padding 1.5rem + "Back" 3rem */ padding-top: 8.9rem; }
   /* at least the whole screen, also once the browser bar hides: no black strip under the card */
   .track { min-height: 100lvh; align-content: start; }
   .track .release-cover { justify-self: center; width: min(100%, max(75vw, 100svh - 39rem)); }
@@ -1433,9 +1556,12 @@ html.is-resuming body > :not(.page-frame, .player) { visibility: hidden; }
   .player-line,
   .player-word,
   .player-count,
+  .stage-record,
   .footer-nav a::after,
   .header-center a::after,
   .snap-link::after { transition: none; }
+  .stage-record,
+  .stage-disc { animation: none; }
   .lang-switch,
   .lang-switch .lang-code,
   .lang-switch .lang-thumb,

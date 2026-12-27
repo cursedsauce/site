@@ -15,7 +15,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,400..700&amp;family=Inter:wght@800;900&amp;display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400..700&amp;family=Inter:wght@800;900&amp;display=swap" />
 
   <style>
     /* Same tokens and pieces as index.html: header, hero scene, glitch layers, footer */
@@ -26,7 +26,7 @@
       --dim: rgba(255,255,255,.55);
       --pad: clamp(1rem, 2vw, 2rem);
       --sans: "Inter", Arial, Helvetica, sans-serif;
-      --gray-sans: "Google Sans Flex", "Google Sans", Arial, Helvetica, sans-serif;
+      --gray-sans: "Google Sans", Arial, Helvetica, sans-serif;
     }
 
     * { box-sizing: border-box; }
@@ -559,7 +559,7 @@
 
     /* Header: same compact layout as the main page */
     @media (max-width: 780px) {
-      .header { grid-template-columns: auto 1fr auto; column-gap: .75rem; }
+      .header { grid-template-columns: auto 1fr auto; column-gap: .75rem; height: calc(1.9rem + 2 * var(--pad)); } /* the RU/EN block is as far from the top as from the side */
       .lang-switch { grid-template-columns: repeat(2, 2.1rem); margin-left: .25rem; }
       .header-center { justify-self: end; gap: 0; font-size: .68rem; }
       .header-center a { padding-inline: .5rem; }
