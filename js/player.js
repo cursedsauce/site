@@ -14,6 +14,11 @@
   const now = player.querySelector(".player-now");
   const total = player.querySelector(".player-total");
   const view = player.querySelector(".player-lyrics");
+  const sheet = view.appendChild(document.createElement("div")); // the text, it glides inside the scrolled view
+  sheet.className = "player-sheet";
+  const count = document.createElement("p"); // 3, 2, 1 before the first line
+  count.className = "player-count";
+  count.setAttribute("aria-hidden", "true");
   const page = document.querySelectorAll("body > header, body > main, body > footer");
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
   const MANUAL_PAUSE = 3000; // ms the lyrics stay where the listener scrolled them
@@ -23,7 +28,11 @@
   const OPENING = 460; // ms
   const CLOSING = 340;
   const EASE = "cubic-bezier(.23,1,.32,1)";
-  const LEAD = 0.2; // s a line lights up before it is sung, so that the animation ends in time
+  const LEAD = 0.4; // s a line starts to light up before it is sung: by then it is almost bright
+  const WORD_LEAD = 0.2; // the same for a word
+  const HOLD = 0.15; // s a line stays bright after the next one has begun
+  const COUNT = 3; // s of the countdown before the first line
+  const GLIDE = 900; // ms the text moves to the next line, the same as .player-line in the CSS
 
   let lines = [];
   let active = -1;
@@ -40,11 +49,13 @@
 
   /* ---- Lyrics ---- */
 
-  // A copy of the page's text, one button per line; times come from .lyrics-line[data-t], seconds
+  // A copy of the page's text, one button per line. Seconds: data-t is the start of the line,
+  // data-words are the starts of its words, counted from there
   function buildLyrics(doc) {
     lines = [];
     active = -1;
-    view.replaceChildren();
+    sheet.replaceChildren(count);
+    sheet.getAnimations().forEach((animation) => animation.cancel());
     doc.querySelectorAll(".lyrics .lyrics-part, .lyrics .lyrics-line").forEach((source) => {
       const isLine = source.matches(".lyrics-line");
       const el = document.createElement(isLine ? "button" : "p");
@@ -56,28 +67,53 @@
       }
       if (isLine) {
         const time = Number(source.dataset.t);
+        const starts = source.dataset.words.split(" ");
+        const words = source.textContent.split(" ").map((text, i) => {
+          const word = document.createElement("span");
+          word.className = "player-word";
+          word.textContent = text;
+          return { el: word, time: time + Number(starts[i]) };
+        });
+        el.replaceChildren(...words.flatMap((word, i) => (i ? [" ", word.el] : [word.el])));
         el.type = "button";
         el.addEventListener("click", () => {
           manualUntil = 0;
           audio.currentTime = time;
           audio.play();
         });
-        lines.push({ el, time });
+        lines.push({ el, time, words });
       }
-      view.append(el);
+      sheet.append(el);
     });
     document.dispatchEvent(new CustomEvent("textsadded"));
     view.scrollTop = 0;
   }
 
+  // The scroll that puts the line in the middle of the view
+  const centered = ({ el }) => sheet.offsetTop + el.offsetTop + (el.offsetHeight - view.clientHeight) / 2;
+
+  // Before the first line it is the countdown that stays in the middle
   function center(smooth, opening = false) {
     if (!(isOpen() || opening) || Date.now() < manualUntil) return;
-    const line = lines[Math.max(active, 0)];
+    const line = lines[active] || (lines.length && { el: count });
     if (!line) return;
-    view.scrollTo({
-      top: line.el.offsetTop - view.clientHeight * 0.4 + line.el.offsetHeight / 2,
-      behavior: smooth && !calm.matches ? "smooth" : "instant"
-    });
+    const before = view.scrollTop;
+    view.scrollTop = centered(line);
+    const way = view.scrollTop - before;
+    if (!way || !smooth || calm.matches || document.hidden) return;
+    // Scrolled at once, the text then glides from its old place: smoother than a scroll, which moves by whole pixels.
+    // "add": a glide begun before the last one has ended goes on from the same speed
+    sheet.animate({ transform: [`translateY(${way}px)`, "translateY(0)"] },
+      { duration: GLIDE, easing: "cubic-bezier(.4,0,.1,1)", composite: "add" });
+  }
+
+  function countDown(time) {
+    const left = lines.length ? Math.ceil(lines[0].time - time) : 0;
+    const on = left > 0 && left <= COUNT;
+    count.classList.toggle("is-on", on);
+    if (!on || count.textContent === String(left)) return; // the last number fades out as it is
+    count.textContent = left;
+    if (!calm.matches) count.animate({ opacity: [0, 1], transform: ["scale(.8)", "none"] }, { duration: 400, easing: EASE });
   }
 
   function sync() {
@@ -89,13 +125,22 @@
       seek.setAttribute("aria-valuetext", clock(time));
       now.textContent = clock(time);
     }
+    countDown(time);
     let next = -1;
     while (next + 1 < lines.length && lines[next + 1].time <= time + LEAD) next++;
-    if (next === active) return;
+    if (next !== active) setActive(next);
+    // The next line comes to the middle while the last word of this one is still sung: it dims only after that
+    lines.forEach(({ el, words }, i) => {
+      const over = i < active && time >= lines[i + 1].time + HOLD;
+      el.classList.toggle("is-past", over);
+      words.forEach((word) => word.el.classList.toggle("is-sung", !over && word.time <= time + WORD_LEAD));
+    });
+  }
+
+  function setActive(next) {
     active = next;
     lines.forEach(({ el }, i) => {
       el.classList.toggle("is-active", i === active);
-      el.classList.toggle("is-past", i < active);
       if (i === active) el.setAttribute("aria-current", "true");
       else el.removeAttribute("aria-current");
     });
@@ -270,7 +315,7 @@
   }
 
   async function fetchTrack(url) {
-    const response = await fetch(url);
+    const response = await fetch(url, { cache: "no-cache" }); // a page saved before an update may not suit this script
     if (!response.ok) throw new Error(`${url}: ${response.status}`);
     const doc = new DOMParser().parseFromString(await response.text(), "text/html");
     const cover = new Image();
@@ -489,7 +534,7 @@
   [view, part("bar")].forEach((area) => {
     area.addEventListener("touchstart", (event) => {
       const { clientX, clientY } = event.touches[0];
-      const allowed = area !== view || view.scrollTop <= 0 || clientY < TOP_EDGE;
+      const allowed = area !== view || view.scrollTop <= (lines.length ? centered({ el: count }) + 1 : 0) || clientY < TOP_EDGE;
       if (event.touches.length > 1 || morph.length || !allowed || event.target === seek) return;
       pull = { x: clientX, y: clientY, start: event.timeStamp, distance: 0, way: 0, opening: !isOpen() };
     }, { passive: true });

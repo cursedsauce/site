@@ -731,7 +731,7 @@ html.is-resuming body > :not(.page-frame, .player) { visibility: hidden; }
   box-sizing: border-box;
   width: min(100%, 78rem);
   margin: 0 auto;
-  padding: 12vh var(--pad) 50vh;
+  padding: 0 var(--pad);
   overflow-y: auto;
   overscroll-behavior: contain;
   touch-action: pan-y pinch-zoom; /* sideways swipes change the track */
@@ -741,6 +741,22 @@ html.is-resuming body > :not(.page-frame, .player) { visibility: hidden; }
 }
 
 .player-lyrics::-webkit-scrollbar { display: none; }
+
+/* The first and the last line reach the middle too. Not a padding of the view: it would not let the view shrink above the bar */
+.player-sheet { position: relative; padding: 50vh 0; }
+
+/* 3, 2, 1 before the first line: keeps its place when it is not seen, so that nothing jumps */
+.player-count {
+  height: 1em;
+  margin: 0;
+  color: var(--fg);
+  font: 900 clamp(4.5rem, 9vw, 7rem)/1 var(--sans);
+  text-align: center;
+  opacity: 0;
+  transition: opacity .4s cubic-bezier(.4,0,.1,1);
+}
+
+.player-count.is-on { opacity: 1; }
 
 .player-part {
   margin: 2.5rem 0 .5rem;
@@ -761,21 +777,29 @@ html.is-resuming body > :not(.page-frame, .player) { visibility: hidden; }
   text-align: left;
   text-wrap: balance;
   cursor: pointer;
-  opacity: .35;
   transform: scale(.96);
   transform-origin: left center;
-  transition: opacity .32s cubic-bezier(.23,1,.32,1), transform .32s cubic-bezier(.23,1,.32,1);
+  transition: transform .9s cubic-bezier(.4,0,.1,1);
 }
 
-.player-line.is-past { opacity: .55; }
+.player-line.is-active { transform: none; }
 
-.player-line.is-active {
+/* A word lights up when it is sung, the whole line dims when it is over */
+.player-word {
+  opacity: .35;
+  transition: opacity .9s cubic-bezier(.4,0,.1,1);
+}
+
+.is-past > .player-word { opacity: .55; }
+
+.player-word.is-sung {
   opacity: 1;
-  transform: none;
+  transition: opacity .6s cubic-bezier(.3,.4,.3,1);
 }
+
+.player-line:focus-visible > .player-word { opacity: 1; }
 
 .player-line:focus-visible {
-  opacity: 1;
   outline: none;
   box-shadow: 0 0 0 1px rgba(255,255,255,.6);
 }
@@ -1407,6 +1431,8 @@ html.is-resuming body > :not(.page-frame, .player) { visibility: hidden; }
   .cover-play svg,
   .player-button,
   .player-line,
+  .player-word,
+  .player-count,
   .footer-nav a::after,
   .header-center a::after,
   .snap-link::after { transition: none; }
