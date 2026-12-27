@@ -246,7 +246,12 @@
     movable.forEach((el) => {
       const from = bar.get(el);
       const to = full.get(el);
-      if (!from.width) return run(el, { opacity: 0 }, { opacity: 1 }); // only the open player has it
+      if (!from.width) { // only the open player has it
+        const inside = el.parentElement === playButton.parentElement; // the other buttons come out of "play" and go back into it
+        const play = bar.get(playButton);
+        const pose = inside && `translate(${play.x + play.width / 2 - to.x - to.width / 2}px, ${play.y - to.y - drop}px)`;
+        return run(el, { opacity: 0, ...(pose && { transform: pose }) }, { opacity: 1, ...(pose && { transform: "none" }) });
+      }
       let [x, y] = shift(el);
       let extra = "";
       if (el === part("names")) { // moves inside the moving info

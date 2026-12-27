@@ -1464,14 +1464,15 @@ html.is-resuming body > :not(.page-frame, .player) { visibility: hidden; }
   display: flex;
   flex: none;
   margin-top: auto;
-  justify-content: center;
+  flex-direction: row-reverse; /* the word on the left, "play" at the right edge */
+  justify-content: space-between;
   gap: .5rem;
-  padding-inline: .75rem;
-  font: 900 clamp(1.05rem, 1.6vw, 1.5rem)/1 var(--sans); /* as the names on the social tiles */
-  letter-spacing: .02em;
+  padding-inline: 1rem;
+  font: 500 .85rem/1 var(--gray-sans); /* as "Back" and "Home" */
+  letter-spacing: .1em;
 }
 
-.release .release-listen svg { width: auto; height: .8rem; }
+.release .release-listen svg { width: auto; height: .7rem; }
 
 .platform-link:hover,
 .platform-link:focus-visible {
