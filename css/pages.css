@@ -379,6 +379,7 @@ h2,
 .profile-scene {
   position: relative;
   aspect-ratio: 16 / 9; /* the scene's own frame, so it shows exactly as composed */
+  width: 100%; /* when max-height wins, the ratio must not narrow the scene */
   max-height: 80svh;
   overflow: hidden;
   background: #000;
@@ -397,6 +398,9 @@ h2,
 
 .scene-foreground,
 .scene-figure { object-position: center bottom; }
+
+/* The character keeps its whole 16:9 frame when max-height makes the scene lower: a cropped one, once moved, shows a flat cut */
+.scene-figure { top: auto; bottom: 0; height: auto; aspect-ratio: 16 / 9; }
 
 /* Solwoker falls in front of the rocks (the 404 figure); scaled around a high point so his shoes land on the rocks,
    above the dark fade at the bottom of the scene */
@@ -1507,6 +1511,21 @@ html.is-resuming body > :not(.page-frame, .player) { visibility: hidden; }
   .header-center { justify-self: end; gap: 0; font-size: .68rem; }
   .header-center a { padding-inline: .5rem; }
   .logo-mark img { height: 1.75rem; }
+}
+
+/* Laptops and wider: smaller release cards, four in a full-width row */
+@media (min-width: 1024px) {
+  .releases { grid-template-columns: repeat(auto-fill, minmax(16.5rem, 1fr)); }
+  .release-title { font-size: 1.35rem; } /* "Distance Falling" fits in full */
+  .release-artists { font-size: .68rem; } /* three names fit in one line */
+}
+
+/* Laptop browser window (a 13" MacBook leaves about 750px): less air on top, the whole track card fits the screen */
+@media (min-width: 1024px) and (max-height: 820px) {
+  main { padding-top: 1.5rem; }
+  .page-title,
+  .nav-row + .page-title { margin-block: 1.8rem; }
+  .track { grid-template-columns: clamp(22rem, 100svh - 16.5rem, 30rem) minmax(0, 1fr); }
 }
 
 /* Phones */

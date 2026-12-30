@@ -417,7 +417,25 @@
     });
   }
 
-  playButton.addEventListener("click", () => (audio.paused ? play() : audio.pause()));
+  const togglePlay = () => (audio.paused ? play() : audio.pause());
+  playButton.addEventListener("click", togglePlay);
+
+  // Space is play and pause while the player is on the screen, also with a button in focus (after a click it keeps
+  // the focus); Enter still presses the buttons. The left and right arrows move the song by SEEK_STEP seconds
+  const SEEK_STEP = 5;
+  function bindKeys(doc) {
+    const onKey = (event) => {
+      const step = { ArrowLeft: -SEEK_STEP, ArrowRight: SEEK_STEP }[event.code];
+      if ((event.code !== "Space" && !step) || player.hidden || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+      event.preventDefault(); // no scrolling; on keyup, no click on the focused button
+      if (event.type !== "keydown") return;
+      if (!step) { if (!event.repeat) togglePlay(); }
+      else if (Number.isFinite(audio.duration)) audio.currentTime = Math.min(Math.max(audio.currentTime + step, 0), audio.duration);
+    };
+    doc.addEventListener("keydown", onKey);
+    doc.addEventListener("keyup", onKey);
+  }
+  bindKeys(document);
   const goBack = () => {
     if (audio.currentTime > RESTART_AFTER) audio.currentTime = 0;
     else change(neighbours.previous, -1);
@@ -666,6 +684,7 @@
         doc.addEventListener("langchange", () => matchLanguage(document, doc.documentElement.lang));
         frame.title = document.title = doc.title;
         bindCover(doc);
+        bindKeys(doc);
         doc.addEventListener("click", followLink, true);
         doc.addEventListener("keydown", (event) => { if (event.key === "Escape") setOpen(false); });
         setFramed(true);

@@ -867,6 +867,13 @@
       .platform-link { flex: 1 1 calc(50% - .45rem); justify-content: center; }
     }
 
+    /* Laptops and wider: smaller release cards, four in a full-width row */
+    @media (min-width: 1024px) {
+      .releases { grid-template-columns: repeat(auto-fill, minmax(16.5rem, 1fr)); }
+      .release-title { font-size: 1.35rem; } /* "Distance Falling" fits in full */
+      .release-artists { font-size: .68rem; } /* three names fit in one line */
+    }
+
     /* Phones */
     @media (max-width: 600px) {
       /* the release card of the wider screens, two per row */
