@@ -44,7 +44,7 @@ const CRAWLER = /Googlebot|Google-InspectionTool|bingbot|YandexBot|bot\/|crawler
     formerlyApostol: "Formerly Apostol",
     aboutSolwoker: "Independent alternative hip-hop/rap artist",
     verified: "Verified artist",
-    copyright: "© 2026 Solwoker. All rights reserved.",
+    copyright: "© 2027 Solwoker. All rights reserved.",
     footerNavAria: "Footer navigation",
     socialsTitle: "Socials",
     youtubeAria: "Solwoker official YouTube channel",
